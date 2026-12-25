@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-book Studio</title>
 <meta name="theme-color" content="#14243b">
-<meta name="app-version" content="5">
+<meta name="app-version" content="6">
 <style>
 :root{--bg:#eef0ec;--card:#fff;--ink:#17211d;--mute:#5d6b64;--line:#cfd6d1;--accent:#17312b;--gold:#b8862f;--on:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#101513;--card:#1a211e;--ink:#e8eeea;--mute:#9dada5;--line:#303b36;--accent:#d7a94f;--on:#161204;color-scheme:dark}}
@@ -239,6 +239,7 @@ body:has(#shelf[hidden]) #startBtn{display:none}
 #bottomNav button{white-space:nowrap}
 #bottomNav button.active{color:#7236e8;background:#f1ebff}
 #bottomNav svg{width:23px;height:23px}
+.coverMiniPreview.full *{display:none}.coverMiniPreview.full{background-size:contain!important;background-repeat:no-repeat!important;width:200px}
 </style>
 </head>
 <body>
@@ -260,9 +261,14 @@ body:has(#shelf[hidden]) #startBtn{display:none}
   </div>
   <p class="muted">Books are saved on this device only. Clearing browser data can erase them, so save a backup file often.</p>
     <button id="removePhoto" class="alt">Remove my photo</button>
+    <h3>Publisher profile</h3><p class="muted">Filled into every new book.</p>
+    <label>Author name<input id="pAuthor"></label><label>Publisher name<input id="pPublisher"></label>
+    <label>Copyright text<textarea id="pCopyright" placeholder="© 2026 Your name. All rights reserved."></textarea></label>
+    <label>Headings<select id="pLang"><option value="en">English</option><option value="sw">Kiswahili</option></select></label>
+    <label>Logo<input id="pLogo" type="file" accept="image/*"></label><img id="pLogoView" alt="My logo" hidden style="max-width:110px"><button type="button" class="alt" id="pLogoRemove">Remove logo</button>
     <h3>Recently deleted</h3><div id="trash"></div>
     <h3>Archived books</h3><div id="archive"></div>
-    <p class="muted" id="storage"></p><p class="muted">Version 5. Updates install automatically when you are online.</p>
+    <p class="muted" id="storage"></p><p class="muted">Version 6. Updates install automatically when you are online.</p>
   </div>
   <div id="resume" hidden></div><button id="settingsBtn" hidden></button>
   <div class="homeSectionHead"><h2>Continue designing</h2><button type="button" id="seeDesigns" aria-label="See all your books">See all ›</button></div>
@@ -292,8 +298,10 @@ body:has(#shelf[hidden]) #startBtn{display:none}
       <label class="wide">Subtitle<input data-k="subtitle" placeholder="A subtitle that tells readers more"></label>
       <label>Author name<input data-k="author" placeholder="Author name"></label>
       <label>Publisher <small>optional</small><input data-k="publisher" placeholder="Publishing name"></label>
+      <label class="wide">Headings inside the book<select data-k="lang"><option value="en">English (Chapter, Contents)</option><option value="sw">Kiswahili (Sura, Yaliyomo)</option></select></label>
       <label class="wide">Book description<textarea data-k="description" placeholder="Describe what your book is about"></textarea></label>
     </div>
+    <button type="button" class="alt" id="useProfile">Use my publisher profile on this book</button>
     <div class="privacyNote">♧ &nbsp; Your manuscript stays on this device. No account or upload is required.</div>
     <div class="sectionDivider"></div>
     <h3>Write your manuscript</h3>
@@ -332,6 +340,7 @@ body:has(#shelf[hidden]) #startBtn{display:none}
     <label>Title position on cover<select data-k="titlePos"><option value="130">Top</option><option value="230">Upper middle</option><option value="360">Middle</option><option value="520">Bottom</option></select></label>
     <label>Cover image<input type="file" accept="image/*" data-pic="coverPic"></label>
     <div class="row"><button class="alt" data-clear="coverPic">Remove cover picture</button></div>
+    <label class="checkLabel"><input type="checkbox" id="coverFull"> My picture is a finished cover (do not write on it or darken it)</label>
     <div class="coverMiniPreview" id="coverMini"><strong id="coverMiniTitle">Your book title</strong><span id="coverMiniAuthor">Author name</span></div>
     <div class="nextStep"><button type="button" data-jump="layout">Next: layout & publishing details&nbsp; →</button></div>
   </section>
@@ -361,6 +370,7 @@ body:has(#shelf[hidden]) #startBtn{display:none}
     <div class="panelIntro"><span class="introIcon">▣</span><div><h2>Book preview</h2><p>Review your pages before publishing.</p></div></div>
     <div class="card" id="check"></div><div id="spreadBox"><canvas id="view" width="1000" height="1600"></canvas><canvas id="view2" width="1000" height="1600" hidden></canvas></div>
     <div class="row" style="flex-wrap:nowrap"><button class="alt" id="prev">Previous</button><p class="muted" id="num" style="text-align:center;align-self:center"></p><button class="alt" id="next">Next</button></div>
+    <details class="card"><summary>Free sample to share</summary><label>Chapters to include<select id="sampleCount"><option>1</option><option>2</option><option>3</option></select></label><label>Message on the last page<textarea data-k="sampleNote" placeholder="To get the full book, contact me on WhatsApp: your number"></textarea></label><button type="button" id="samplePdf">Make sample PDF</button></details>
     <label class="checkLabel"><input type="checkbox" id="spread"> Two-page view</label><div class="row"><button id="pdf">Download PDF</button><button id="epub" class="alt">Download EPUB</button><button id="docx" class="alt">Word (DOCX)</button><button id="txt" class="alt">Text (TXT)</button><button id="coverPng" class="alt">Cover image</button></div><p class="muted" id="status" role="status"></p>
   </section>
 </section>
@@ -799,7 +809,7 @@ const THEMES={"Classic ivory":{page:"#fbf7ea",ink:"#22201b",accent:"#c99a3b",cov
 "Sepia":{page:"#f1e3c8",ink:"#3a2a18",accent:"#a0522d",cover:"#5b3420",font:"times",mark:"band"},
 "Night":{page:"#14171c",ink:"#e6e6e6",accent:"#e0b450",cover:"#0b0d12",font:"helvetica",mark:"line"},
 "Bright marker":{page:"#fffdf5",ink:"#1c1c1c",accent:"#ffe14d",cover:"#7a2e4d",font:"times",mark:"marker"}};
-const blank=()=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:"",subtitle:"",author:"",publisher:"",description:"",story:"",mode:"whole",sheets:[{text:""}],split:"headings",count:5,per:1500,size:"16",...THEMES["Classic ivory"],dedication:"",copyright:"",preface:"",acknowledgements:"",about:"",references:"",foreword:"",epilogue:"",appendix:"",glossary:"",backcover:"",blocks:[],versions:[],deleted:0,archived:false,titlePage:false,headers:false,titlePos:"230",matter:{copyright:false,dedication:false,preface:false,acknowledgements:false,about:false,references:false},margin:"50",lineSpacing:"1.5",coverPic:"",titles:[],updated:Date.now()});
+const blank=()=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:"",subtitle:"",author:"",publisher:"",description:"",story:"",mode:"whole",sheets:[{text:""}],split:"headings",count:5,per:1500,size:"16",...THEMES["Classic ivory"],dedication:"",copyright:"",preface:"",acknowledgements:"",about:"",references:"",lang:"en",coverFull:false,logo:"",sampleNote:"",foreword:"",epilogue:"",appendix:"",glossary:"",backcover:"",blocks:[],versions:[],deleted:0,archived:false,titlePage:false,headers:false,titlePos:"230",matter:{copyright:false,dedication:false,preface:false,acknowledgements:false,about:false,references:false},margin:"50",lineSpacing:"1.5",coverPic:"",titles:[],updated:Date.now()});
 let book=null,db=null,pages=[],cur=0,lost=false,long=[],at=0,timer;
 
 /* storage */
@@ -852,7 +862,7 @@ const rows=t=>t.replace(/\r/g,"").split("\n").map(l=>l.trimEnd()).filter(l=>l.tr
 const allText=b=>b.mode==="chapters"?b.blocks.map(c=>c.lines.join("\n\n")).join("\n\n"):b.mode==="pages"?b.sheets.map(p=>p.text).join("\n"):b.story;
 function chapters(b){
   if(b.mode==="chapters")return b.blocks.map((c,i)=>{
-    const auto=b.blocks.length>1?"Chapter "+(i+1):"";
+    const auto=b.blocks.length>1?word(b,"Chapter")+" "+(i+1):"";
     return {meta:c,lines:c.lines,auto,autoSub:"",title:c.t||auto,sub:c.s||"",img:c.img||"",words:wc(c.lines.join(" "))};
   });
   if(b.mode==="pages"){
@@ -863,14 +873,14 @@ function chapters(b){
     });
     let n=0;
     return out.map(c=>{
-      const auto=c.marked?"Chapter "+(++n):"",t=c.meta,lines=c.sheets.flatMap(x=>x.lines);
+      const auto=c.marked?word(b,"Chapter")+" "+(++n):"",t=c.meta,lines=c.sheets.flatMap(x=>x.lines);
       return {...c,lines,auto,autoSub:"",title:t.t||auto,sub:t.s||"",img:t.img||"",words:wc(lines.join(" "))};
     });
   }
   const list=split(b);
   return list.map((c,i)=>{
     const m=c.head.match(/^(.{2,30}?)\s*(?::| [-–—] )\s*(.+)$/),t=b.titles[i]||{};
-    const auto=c.head?(m?m[1]:c.head):list.length>1?"Chapter "+(i+1):"";
+    const auto=c.head?(m?m[1]:c.head):list.length>1?word(b,"Chapter")+" "+(i+1):"";
     return {...c,auto,title:t.t||auto,autoSub:m?m[2]:"",sub:t.s||(m?m[2]:""),img:t.img||"",words:c.lines.reduce((a,l)=>a+wc(l),0)};
   });
 }
@@ -925,14 +935,18 @@ async function layout(b){
   /* cover */
   const cover=[{rect:[0,0,500,800],fill:b.cover}];
   let coverInk=on(b.cover);
-  if(b.coverPic){
+  const done=b.coverPic&&b.coverFull;
+  if(done){
+    const i=await img(b.coverPic),k=Math.min(500/i.width,800/i.height),w=i.width*k,h=i.height*k;
+    cover.push({img:b.coverPic,at:[(500-w)/2,(800-h)/2,w,h]});
+  }else if(b.coverPic){
     const i=await img(b.coverPic),c=document.createElement("canvas");c.width=1000;c.height=1600;
     const g=c.getContext("2d"),k=Math.max(1000/i.width,1600/i.height);
     g.drawImage(i,(1000-i.width*k)/2,(1600-i.height*k)/2,i.width*k,i.height*k);
     g.fillStyle="rgba(0,0,0,.45)";g.fillRect(0,0,1000,1600);
     cover.push({img:c.toDataURL("image/jpeg",.88),at:[0,0,500,800]});coverInk="#ffffff";
   }
-  ops=cover;y=230;
+  ops=done?[]:cover;y=230;
   const centre=(t,s,style,gap)=>{for(const l of wrap(t,s,style,420)){text(l,250,y,s,style,coverInk,true);y+=s*1.3}y+=gap};
   y=+b.titlePos||230;centre(b.title||"Untitled",46,"bold",0);
   ops.push({rect:[205,y-28,90,4],fill:b.accent});y+=20;
@@ -941,11 +955,11 @@ async function layout(b){
 
   const front=[],body=[],starts=[],chs=chapters(b);
   list=front;
-  if(b.titlePage){fresh();y=260;write(b.title||"Untitled",34,"bold",{center:true,gap:12});if(b.subtitle)write(b.subtitle,19,"italic",{center:true});if(b.author){y+=60;write(b.author,20,"normal",{center:true})}if(b.publisher){y=690;write(b.publisher,15,"normal",{center:true})}}
+  if(b.titlePage){fresh();y=260;write(b.title||"Untitled",34,"bold",{center:true,gap:12});if(b.subtitle)write(b.subtitle,19,"italic",{center:true});if(b.author){y+=60;write(b.author,20,"normal",{center:true})}if(b.logo){const i=await img(b.logo),k=Math.min(120/i.width,110/i.height);ops.push({img:b.logo,at:[250-i.width*k/2,550,i.width*k,i.height*k]})}if(b.publisher){y=690;write(b.publisher,15,"normal",{center:true})}}
   if(matterEnabled(b,"copyright")&&b.copyright.trim()){fresh();y=560;b.copyright.split("\n").forEach(l=>write(l,14,"normal",{center:true}))}
   if(matterEnabled(b,"dedication")&&b.dedication.trim()){fresh();y=260;b.dedication.split("\n").forEach(l=>write(l,19,"italic",{center:true}))}
   for(const [key,label] of FRONT){
-    if(matterEnabled(b,key)&&(b[key]||"").trim()){fresh();y=130;heading(label,28);y+=28;(b[key]||"").split("\n").forEach(l=>write(l,size,"normal",{gap:6}))}
+    if(matterEnabled(b,key)&&(b[key]||"").trim()){fresh();y=130;heading(word(b,label),28);y+=28;(b[key]||"").split("\n").forEach(l=>write(l,size,"normal",{gap:6}))}
   }
 
   list=body;
@@ -969,12 +983,12 @@ async function layout(b){
   const extras=[];
   for(const [key,label] of BACK){
     if(!matterEnabled(b,key)||!(b[key]||"").trim())continue;
-    fresh();extras.push([label,body.length]);y=130;heading(label,26);y+=30;
+    fresh();extras.push([word(b,label),body.length]);y=130;heading(word(b,label),26);y+=30;
     b[key].split("\n").forEach(l=>write(l,size,"normal",{gap:6}));
   }
   const entries=[...chs.map((c,i)=>[(c.title||b.title||"Story")+(c.sub?": "+c.sub:""),starts[i]]),...extras];
   if(entries.length>1){
-    list=front;fresh();heading("Contents",30);y+=30;
+    list=front;fresh();heading(word(b,"Contents"),30);y+=30;
     for(const [name,start] of entries){
       const lines=wrap(name,17,"normal",340);
       if(y+lines.length*25>730)fresh();
@@ -989,6 +1003,7 @@ async function layout(b){
   }
   front.forEach(p=>p.forEach(o=>{if(o.goto)o.page=1+front.length+o.goto}));
   body.forEach((p,i)=>{ops=p;text(String(i+1),250,768,13,"normal",b.ink,true);if(b.headers&&b.title)text(wrap(b.title,12,"italic",380)[0],250,40,12,"italic",b.ink,true)});
+  if(b.isSample){fresh();y=250;heading(word(b,"End of the free sample"),26);y+=30;(b.sampleNote||"").split("\n").forEach(l=>write(l,19,"normal",{center:true,gap:8}))}
   const back=[];
   if(matterEnabled(b,"backcover")&&(b.backcover||"").trim()){
     ops=[{rect:[0,0,500,800],fill:b.cover}];back.push(ops);y=220;
@@ -997,6 +1012,8 @@ async function layout(b){
   }
   return [cover,...front,...body,...back];
 }
+const SW={"Chapter":"Sura ya","Contents":"Yaliyomo","Copyright":"Haki miliki","Dedication":"Wakfu","Foreword":"Dibaji","Preface":"Utangulizi","Acknowledgements":"Shukrani","Epilogue":"Hitimisho","Appendix":"Kiambatisho","Glossary":"Faharasa","References":"Marejeo","About the author":"Kuhusu Mwandishi","Back cover":"Jalada la nyuma","Story":"Hadithi","End of the free sample":"Mwisho wa sampuli"};
+const word=(b,k)=>b.lang==="sw"&&SW[k]||k;
 const FRONT=[["foreword","Foreword"],["preface","Preface"],["acknowledgements","Acknowledgements"]];
 const BACK=[["epilogue","Epilogue"],["appendix","Appendix"],["glossary","Glossary"],["references","References"],["about","About the author"]];
 const matterEnabled=(b,key)=>!!(b.matter?b.matter[key]:((b[key]||"").trim()));
@@ -1023,7 +1040,7 @@ async function makePdf(b){
     for(const o of ops){
       if(o.goto)continue;
       if(o.rect){doc.setFillColor(o.fill);doc.rect(...o.rect.map(v=>v*.75),"F")}
-      else if(o.img)doc.addImage(o.img,"JPEG",...o.at.map(v=>v*.75));
+      else if(o.img)doc.addImage(o.img,o.img.startsWith("data:image/png")?"PNG":"JPEG",...o.at.map(v=>v*.75));
       else{doc.setFont(b.font,o.style);doc.setFontSize(o.size*.75);doc.setTextColor(o.color);doc.text(o.text,o.x*.75,o.y*.75)}
     }
   });
@@ -1045,18 +1062,22 @@ async function makeEpub(b){
   z.file("OEBPS/cover.jpg",canvas.toDataURL("image/jpeg",.9).split(",")[1],{base64:true});files.push(["cover","cover.jpg","image/jpeg"]);
   const add=(id,title,body,toc)=>{z.file(`OEBPS/${id}.xhtml`,page(title,body));files.push([id,id+".xhtml","application/xhtml+xml"]);parts.push({id,title,toc})};
   add("front",b.title||"Cover",`<div class="c"><img src="cover.jpg" alt="${esc(b.title)}"/></div>`);
-  if(matterEnabled(b,"copyright")&&b.copyright.trim())add("copyright","Copyright",`<div class="c">${paras(b.copyright)}</div>`);
-  if(matterEnabled(b,"dedication")&&b.dedication.trim())add("dedication","Dedication",`<div class="c"><em>${paras(b.dedication)}</em></div>`);
-  for(const [key,label] of FRONT)if(matterEnabled(b,key)&&(b[key]||"").trim())add(key,label,`<h2>${label}</h2>${paras(b[key])}`);
+  if(b.titlePage){
+    let logo="";if(b.logo){z.file("OEBPS/logo.png",b.logo.split(",")[1],{base64:true});files.push(["logo","logo.png","image/png"]);logo='<img src="logo.png" alt="" style="max-width:35%"/>'}
+    add("titlepage",b.title||"Title",`<div class="c"><h2>${esc(b.title||"Untitled")}</h2>${[b.subtitle,b.author,b.publisher].filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join("")}${logo}</div>`);
+  }
+  if(matterEnabled(b,"copyright")&&b.copyright.trim())add("copyright",word(b,"Copyright"),`<div class="c">${paras(b.copyright)}</div>`);
+  if(matterEnabled(b,"dedication")&&b.dedication.trim())add("dedication",word(b,"Dedication"),`<div class="c"><em>${paras(b.dedication)}</em></div>`);
+  for(const [key,label] of FRONT)if(matterEnabled(b,key)&&(b[key]||"").trim())add(key,word(b,label),`<h2>${word(b,label)}</h2>${paras(b[key])}`);
   chs.forEach((c,i)=>{
     let pic="";
     if(c.img){z.file(`OEBPS/p${i}.jpg`,c.img.split(",")[1],{base64:true});files.push(["p"+i,`p${i}.jpg`,"image/jpeg"]);pic=`<div class="c"><img src="p${i}.jpg" alt=""/></div>`}
     add("c"+i,c.title||b.title||"Story",(c.title?`<h2><span>${esc(c.title)}</span></h2>`:"")+(c.sub?`<h3><em>${esc(c.sub)}</em></h3>`:"")+pic+(c.sheets||[{lines:c.lines}]).filter(x=>x.lines.length).map((x,k)=>`<div${k?' style="page-break-before:always"':""}>${x.lines.map(l=>`<p>${esc(l)}</p>`).join("")}</div>`).join(""),true);
   });
-  for(const [key,label] of BACK)if(matterEnabled(b,key)&&(b[key]||"").trim())add(key,label,`<h2><span>${label}</span></h2>${paras(b[key])}`,true);
+  for(const [key,label] of BACK)if(matterEnabled(b,key)&&(b[key]||"").trim())add(key,word(b,label),`<h2><span>${word(b,label)}</span></h2>${paras(b[key])}`,true);
   if(matterEnabled(b,"backcover")&&(b.backcover||"").trim())add("backcover","Back cover",paras(b.backcover));
-  z.file("OEBPS/nav.xhtml",page("Contents",`<nav epub:type="toc"><h2>Contents</h2><ol>${parts.filter(p=>p.toc).map(p=>`<li><a href="${p.id}.xhtml">${esc(p.title)}</a></li>`).join("")}</ol></nav>`));
-  z.file("OEBPS/book.opf",`<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">book-${b.id}</dc:identifier><dc:title>${esc(b.title||"Untitled")}</dc:title><dc:creator>${esc(b.author||"Unknown")}</dc:creator>${b.publisher?`<dc:publisher>${esc(b.publisher)}</dc:publisher>`:""}${b.description?`<dc:description>${esc(b.description)}</dc:description>`:""}<dc:language>und</dc:language><meta property="dcterms:modified">${new Date().toISOString().slice(0,19)}Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>${files.map(([id,href,type])=>`<item id="${id}" href="${href}" media-type="${type}"${id==="cover"?' properties="cover-image"':""}/>`).join("")}</manifest><spine>${parts.map(p=>`<itemref idref="${p.id}"/>`).join("")}</spine></package>`);
+  z.file("OEBPS/nav.xhtml",page(word(b,"Contents"),`<nav epub:type="toc"><h2>${word(b,"Contents")}</h2><ol>${parts.filter(p=>p.toc).map(p=>`<li><a href="${p.id}.xhtml">${esc(p.title)}</a></li>`).join("")}</ol></nav>`));
+  z.file("OEBPS/book.opf",`<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">book-${b.id}</dc:identifier><dc:title>${esc(b.title||"Untitled")}</dc:title><dc:creator>${esc(b.author||"Unknown")}</dc:creator>${b.publisher?`<dc:publisher>${esc(b.publisher)}</dc:publisher>`:""}${b.description?`<dc:description>${esc(b.description)}</dc:description>`:""}<dc:language>${b.lang==="sw"?"sw":"und"}</dc:language><meta property="dcterms:modified">${new Date().toISOString().slice(0,19)}Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>${files.map(([id,href,type])=>`<item id="${id}" href="${href}" media-type="${type}"${id==="cover"?' properties="cover-image"':""}/>`).join("")}</manifest><spine>${parts.map(p=>`<itemref idref="${p.id}"/>`).join("")}</spine></package>`);
   return z.generateAsync({type:"blob",compression:"DEFLATE",mimeType:"application/epub+zip"});
 }
 async function give(blob,name){
@@ -1121,10 +1142,11 @@ function renderNavigator(){
 }
 function fill(){
   $$('[data-k]').forEach(e=>{if(Object.prototype.hasOwnProperty.call(book,e.dataset.k))e.value=book[e.dataset.k]});
-  toggles();syncMatter();showPage();syncBookHeader();$("titlePage").checked=book.titlePage;$("headers").checked=book.headers;showVersions();
+  toggles();syncMatter();showPage();syncBookHeader();$("coverFull").checked=book.coverFull;$("titlePage").checked=book.titlePage;$("headers").checked=book.headers;showVersions();
 }
 function syncBookHeader(){
   $('editorBookName').textContent=book.title||'Untitled book';
+  $('coverMini').classList.toggle('full',!!(book.coverFull&&book.coverPic));
   $('coverMiniTitle').textContent=book.title||'Your book title';
   $('coverMiniAuthor').textContent=book.author||'Author name';
   $('coverMini').style.background=book.coverPic?`linear-gradient(#0003,#0007),url("${book.coverPic}") center/cover`:`linear-gradient(145deg,${book.cover||'#30244d'},${book.accent||'#8554a9'})`;
@@ -1209,6 +1231,7 @@ $$("[data-tab]").forEach(e=>e.onclick=()=>tab(e.dataset.tab));
 $$("[data-jump]").forEach(e=>e.onclick=()=>tab(e.dataset.jump));
 $$("[data-k]").forEach(e=>e.addEventListener("input",()=>{
   book[e.dataset.k]=e.value;toggles();later();if(["title","author"].includes(e.dataset.k))syncBookHeader();
+  if(e.dataset.k==="lang")chapterFields();
   if(e.dataset.k==="mode"){if(book.mode==="chapters"&&!book.blocks.length)buildBlocks();toggles();chapterFields()}
   if(["story","mode"].includes(e.dataset.k))count();
   if(["split","count","per"].includes(e.dataset.k))chapterFields();
@@ -1230,7 +1253,7 @@ for(const [id,make,ext] of [["pdf",makePdf,".pdf"],["epub",makeEpub,".epub"]])$(
   try{await give(await make(book),fileName(ext));$("status").textContent=window.Capacitor?"Done.":"Done. Check your downloads."}
   catch(e){$("status").textContent="Could not make the file. Try again."}
 };
-const start=mode=>{open({...blank(),mode});save();navigator.storage?.persist?.()};
+const start=mode=>{open(withProfile({...blank(),mode}));save();navigator.storage?.persist?.()};
 $("new").onclick=()=>start("whole");$("newPages").onclick=()=>start("pages");
 $("pageText").oninput=e=>{book.sheets[at].text=e.target.value;count();later()};
 $("pageTitle").oninput=e=>{book.sheets[at].t=e.target.value;later()};
@@ -1244,7 +1267,7 @@ $("pgDel").onclick=()=>{if(book.sheets[at].text.trim()&&!confirm("Delete this pa
 $("back").onclick=shelf;
 $("backup").onclick=async()=>{
   const books=await req(store("readonly").getAll());
-  give(new Blob([JSON.stringify({app:"ebook-studio",books})],{type:"application/json"}),`ebook backup ${new Date().toISOString().slice(0,10)}.json`);
+  give(new Blob([JSON.stringify({app:"ebook-studio",books,profile:profile()})],{type:"application/json"}),`ebook backup ${new Date().toISOString().slice(0,10)}.json`);
 };
 $("restore").onchange=async e=>{
   try{
@@ -1258,6 +1281,7 @@ $("restore").onchange=async e=>{
       if(have.has(b.id))b.id=base.id; // never overwrite a book already on this device
       await req(store("readwrite").put(b));
     }
+    if(data.profile&&!localStorage.getItem("studio-profile")){localStorage.setItem("studio-profile",JSON.stringify(data.profile));showProfile()}
     await shelf();$("saved").textContent="Backup restored.";
   }catch{$("saved").textContent="That is not a backup file from this app."}
   e.target.value="";
@@ -1275,7 +1299,7 @@ const templatePresets={
  magazine:{page:'#ffffff',ink:'#25233a',accent:'#9a58e8',cover:'#4c2a83',font:'helvetica',mark:'band'}
 };
 function createFromTemplate(kind){
- const b=blank();Object.assign(b,templatePresets[kind]||templatePresets.novel);
+ const b=withProfile(blank());Object.assign(b,templatePresets[kind]||templatePresets.novel);
  b.title='';b.template=kind;b.mode='whole';open(b);tab(kind==='cover'?'design':'story');
  later();
 }
@@ -1366,7 +1390,7 @@ $("saveVersion").onclick=()=>{addVersion("Saved by me");showVersions()};
 
 /* chapter manager */
 function buildBlocks(){
-  book.blocks=chapters({...book,mode:"whole"}).map((c,i)=>({t:c.title==="Chapter "+(i+1)?"":c.title,s:c.sub,img:c.img,lines:[...c.lines]}));
+  book.blocks=chapters({...book,mode:"whole"}).map((c,i)=>({t:c.title===c.auto?"":c.title,s:c.sub,img:c.img,lines:[...c.lines]}));
 }
 function change(fn){mark();addVersion("Before chapter change");fn(book.blocks);mark();chapterFields();showVersions();count();later()}
 $("arrange").onclick=()=>{
@@ -1408,7 +1432,7 @@ $("spread").onchange=()=>show();
 /* exports */
 const sections=b=>{
   const out=[];
-  const add=(h,lines)=>out.push({h,lines});
+  const add=(h,lines)=>out.push({h:word(b,h),lines});
   const matter=([k,l])=>{if(matterEnabled(b,k)&&(b[k]||"").trim())add(l,rows(b[k]))};
   [["copyright","Copyright"],["dedication","Dedication"],...FRONT].forEach(matter);
   chapters(b).forEach(c=>add([c.title,c.sub].filter(Boolean).join(": "),c.lines));
@@ -1458,7 +1482,60 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>$(b.dataset.go).
 $("upload").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   const text=await f.text();if(!text.trim())return alert("That file is empty.");
-  open({...blank(),title:f.name.replace(/\.txt$/i,""),story:text});save();
+  open(withProfile({...blank(),title:f.name.replace(/\.txt$/i,""),story:text}));save();
+};
+
+$("coverFull").onchange=e=>{book.coverFull=e.target.checked;syncBookHeader();later()};
+
+/* publisher profile, kept on this phone */
+function profile(){try{return JSON.parse(localStorage.getItem("studio-profile"))||{}}catch{return {}}}
+function setProfile(change){
+  try{localStorage.setItem("studio-profile",JSON.stringify({...profile(),...change}))}catch{alert("Could not save the profile. Try a smaller logo.")}
+  showProfile();
+}
+function showProfile(){
+  const p=profile();
+  for(const [id,k] of [["pAuthor","author"],["pPublisher","publisher"],["pCopyright","copyright"]])if(document.activeElement!==$(id))$(id).value=p[k]||"";
+  $("pLang").value=p.lang||"en";$("pLogoView").hidden=$("pLogoRemove").hidden=!p.logo;if(p.logo)$("pLogoView").src=p.logo;
+}
+function withProfile(b){
+  const p=profile();
+  for(const k of ["author","publisher","copyright","lang","logo"])if(p[k])b[k]=p[k];
+  if(p.copyright)b.matter={...b.matter,copyright:true};
+  if(p.logo||p.publisher)b.titlePage=true;
+  return b;
+}
+for(const [id,k] of [["pAuthor","author"],["pPublisher","publisher"],["pCopyright","copyright"],["pLang","lang"]])$(id).oninput=e=>setProfile({[k]:e.target.value});
+$("pLogo").onchange=async e=>{
+  const url=URL.createObjectURL(e.target.files[0]);
+  try{
+    const i=await loadImg(url),k=Math.min(1,400/Math.max(i.width,i.height)),c=document.createElement("canvas");
+    c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+    setProfile({logo:c.toDataURL("image/png")});
+  }catch{alert("That picture could not be opened.")}
+  URL.revokeObjectURL(url);e.target.value="";
+};
+$("pLogoRemove").onclick=()=>setProfile({logo:""});
+$("useProfile").onclick=()=>{
+  if(!Object.values(profile()).some(Boolean))return alert("Fill in your publisher profile first: go to My books, then More.");
+  if(confirm("Replace this book's author, publisher and copyright with your profile?")){withProfile(book);fill();later()}
+};
+showProfile();
+
+/* free sample: only the first chapters, never the whole book */
+function sampleOf(b,n){
+  const all=chapters(b);if(all.length<=n)return null;
+  const off={foreword:false,preface:false,acknowledgements:false,epilogue:false,appendix:false,glossary:false,references:false,backcover:false};
+  const out={...b,isSample:true,matter:{...b.matter,...off}};
+  if(b.mode==="pages")out.sheets=b.sheets.slice(0,all[n].sheets[0].n-1);
+  else{out.mode="chapters";out.blocks=all.slice(0,n).map(c=>({t:c.title,s:c.sub,img:c.img,lines:c.lines}))}
+  return out;
+}
+$("samplePdf").onclick=async()=>{
+  const n=+$("sampleCount").value,part=sampleOf(book,n);
+  if(!part){$("status").textContent=`A sample needs more than ${n} chapter${n>1?"s":""} in the book. Choose fewer, or split the story first.`;return}
+  $("status").textContent="Making your sample...";
+  try{await give(await makePdf(part),fileName(" sample.pdf"));$("status").textContent="Sample ready."}catch{$("status").textContent="Could not make the sample. Try again."}
 };
 
 openDb().then(shelf).catch(()=>{$("saved").textContent="This browser blocks saving. Open the app in Chrome or Safari, outside private mode."});
