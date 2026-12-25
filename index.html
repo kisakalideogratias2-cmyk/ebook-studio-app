@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-book Studio</title>
-<meta name="theme-color" content="#17312b">
+<meta name="theme-color" content="#14243b">
+<meta name="app-version" content="5">
 <style>
 :root{--bg:#eef0ec;--card:#fff;--ink:#17211d;--mute:#5d6b64;--line:#cfd6d1;--accent:#17312b;--gold:#b8862f;--on:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#101513;--card:#1a211e;--ink:#e8eeea;--mute:#9dada5;--line:#303b36;--accent:#d7a94f;--on:#161204;color-scheme:dark}}
@@ -32,97 +33,353 @@ button:disabled{opacity:.45}
 .muted{color:var(--mute);font-size:14px;margin:0;overflow-wrap:anywhere}
 canvas{display:block;width:100%;max-width:400px;height:auto;margin:auto;box-shadow:0 8px 30px #0004}
 .file input{position:absolute;opacity:0;width:1px;height:1px}
+
+/* E-book Studio hybrid publishing workspace upgrade */
+:root{--bg:#f3f0e9;--card:#fffdf9;--ink:#211f1b;--mute:#777168;--line:#e3dbcd;--accent:#28251f;--gold:#c49a55;--on:#fff;--soft:#eee7da;--shadow:0 14px 40px #392b1710}
+@media(prefers-color-scheme:dark){:root{--bg:#151512;--card:#211f1a;--ink:#f3eee4;--mute:#b6ad9e;--line:#403a30;--accent:#d0aa6c;--on:#17140f;--soft:#302a20;--shadow:0 14px 40px #0005}}
+body{font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:radial-gradient(ellipse at 10% 0%,#d8c5a533,transparent 38%),var(--bg)}
+header{position:sticky;top:0;z-index:10;padding:15px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);border-top:3px solid var(--gold);box-shadow:0 5px 22px #00000008}
+h1{font:700 23px/1.1 Georgia,serif;letter-spacing:-.5px}header h1:before{content:'✦';color:var(--gold);margin-right:10px}
+main{max-width:1240px;padding:clamp(14px,3vw,34px);gap:20px}
+section{gap:15px}
+button,.file{border-radius:12px;padding:12px 17px;transition:transform .16s,box-shadow .16s,background .16s;letter-spacing:.1px}
+button:hover,.file:hover{transform:translateY(-1px);box-shadow:0 7px 18px #00000014}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #c49a5570;outline-offset:2px}
+.alt{border-color:var(--line);background:var(--card);color:var(--ink)}
+.card{border-radius:17px;padding:17px;border-color:var(--line);box-shadow:var(--shadow);gap:11px}
+input,textarea,select{border-radius:11px;border-color:var(--line);padding:12px 13px}
+textarea{line-height:1.65}
+#story,#pageText{font-family:Georgia,serif;line-height:1.8;font-size:17px}
+.tabs{display:flex;overflow-x:auto;gap:7px;padding:10px 0;top:66px;background:var(--bg)}
+.tabs button{flex:1 0 auto;min-width:88px;border-radius:999px}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--on);border-color:var(--gold);box-shadow:0 4px 14px #0002}
+#shelf{gap:18px}
+#shelf>button{min-height:54px;font-size:16px}
+#books{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));align-items:stretch}
+#books>.card{align-content:start;min-height:160px;position:relative;overflow:hidden}
+#books>.card:before{content:'';height:4px;position:absolute;inset:0 0 auto;background:linear-gradient(90deg,var(--gold),transparent)}
+#books .row{margin-top:auto}
+#pageBox{background:linear-gradient(135deg,var(--card),var(--soft));}
+#view{border-radius:5px;max-width:min(100%,520px);box-shadow:0 20px 55px #0003}
+label{line-height:1.4}
+.muted{line-height:1.55}
+#studioNav{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;padding:10px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+#studioNav button{font-size:13px;padding:9px 11px;text-align:left;background:transparent;color:var(--ink);border-color:var(--line)}
+#studioNav button.active{background:var(--soft);border-color:var(--gold);font-weight:800}
+#shelfTools{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+#bookSearch{flex:2 1 220px}
+#studioStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#studioStats .card{padding:12px}
+.statValue{font:700 22px Georgia,serif;color:var(--gold)}
+@media(min-width:850px){#editor{display:grid;grid-template-columns:minmax(170px,220px) minmax(0,1fr);align-items:start;column-gap:22px}#editor>.tabs{grid-column:1/-1;grid-row:1}#studioNav{grid-column:1;grid-row:2;position:sticky;top:125px;display:flex;flex-direction:column}#editor>[data-panel]{grid-column:2;grid-row:2}#editor>[data-panel][hidden]{display:none!important}#story{min-height:60vh}}
+@media(max-width:520px){header{padding:12px}h1{font-size:20px}main{padding:12px}#studioStats{grid-template-columns:1fr 1fr}#studioStats .card:last-child{grid-column:1/-1}.tabs{top:58px}}
+
+
+/* Canva-inspired creative home and publishing studio */
+:root{--violet:#7546e8;--violet2:#a35cf4;--sky:#dff7ff;--lav:#eee7ff;--pink:#ffe8f3;--surface:#fff;--canvas:#f8f9fc;--ink:#20212a;--muted:#77798a;--stroke:#e8e7ef}
+body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+header{background:#fff;border:0;box-shadow:0 1px 0 #e9e8ef;padding:13px clamp(16px,4vw,42px)}
+header h1{font:800 21px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.7px}
+header h1:before{content:'✦';color:#8251eb}
+main{max-width:1320px;padding:clamp(14px,3vw,34px);padding-bottom:104px;gap:24px}
+#shelf{gap:24px}
+#homeHero{border-radius:26px;padding:clamp(22px,5vw,54px);background:radial-gradient(circle at 8% 8%,#b9f2ff 0,transparent 35%),radial-gradient(circle at 90% 8%,#e4c7ff 0,transparent 42%),linear-gradient(125deg,#f7fcff,#fff7ff 58%,#f5f0ff);border:1px solid #eee8ff;min-height:205px;align-content:center}
+#homeHero h2{font-size:clamp(28px,5vw,46px);line-height:1.08;letter-spacing:-1.8px;margin:0;color:#3c5ed8}
+#homeHero h2 span{background:linear-gradient(90deg,#2879d9,#8a35dc);color:transparent;background-clip:text;-webkit-background-clip:text}
+#homeHero p{margin:0;color:#66697a}
+#homeSearchWrap{max-width:760px;position:relative}
+#homeSearchWrap:before{content:'⌕';position:absolute;left:18px;top:5px;font-size:32px;color:#696b78;pointer-events:none}
+#bookSearch{padding:17px 20px 17px 54px;border-radius:17px;background:#fff;border:1px solid #e5ddfa;box-shadow:0 10px 26px #8c66e51a;font-size:17px}
+#homeSections{display:grid;gap:25px}
+.homeSectionHead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.homeSectionHead h2{font-size:21px;margin:0;letter-spacing:-.4px}
+.homeSectionHead button{background:transparent;color:var(--violet);border:0;padding:6px}
+#templateGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.templateTile{border:1px solid var(--stroke);border-radius:19px;background:#fff;padding:15px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;color:#343443;min-height:130px;box-shadow:0 5px 18px #24204408}
+.templateTile:hover{border-color:#bba2ff;box-shadow:0 10px 24px #7951dd18}
+.templateIcon{width:62px;height:62px;border-radius:17px;display:grid;place-items:center;font-size:31px;color:white;background:linear-gradient(145deg,#6154ee,#a45ef1);box-shadow:0 7px 16px #7653e53a}
+.templateTile:nth-child(2n) .templateIcon{background:linear-gradient(145deg,#ff8a31,#f1ad37)}
+.templateTile:nth-child(3n) .templateIcon{background:linear-gradient(145deg,#ef426f,#fa7d9c)}
+.templateTile:nth-child(4n) .templateIcon{background:linear-gradient(145deg,#2797db,#62c5e8)}
+.templateTile strong{font-size:13px;text-align:center}
+#shelfTools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#bookSearch{flex:1 1 100%;max-width:none}
+#bookSort{max-width:230px}
+#studioStats{gap:12px}
+#studioStats .card{border:1px solid #eceaf2;border-radius:18px;box-shadow:0 6px 18px #24204407}
+#books{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px!important}
+#books>.card{padding:0;border:1px solid #e9e7ef;border-radius:17px;overflow:hidden;box-shadow:0 6px 18px #2420440a;min-height:220px;display:flex;flex-direction:column;gap:8px}
+.bookCoverTile{height:145px;margin:10px 10px 0;border-radius:10px;background:linear-gradient(145deg,#29243d,#7352a6);display:grid;place-items:center;color:white;text-align:center;padding:12px;font:700 18px Georgia,serif;box-shadow:inset 0 0 0 1px #ffffff25}
+#books>.card>strong,#books>.card>.muted,#books>.card>.row{margin-left:12px;margin-right:12px}
+#books>.card>.row{margin-top:auto;margin-bottom:12px;gap:5px}
+#books .row button{font-size:12px;padding:8px 9px;min-width:0}
+#studioNav{background:#fff;border-color:#e9e6f0;border-radius:18px}
+#studioNav button{border-radius:11px}
+#studioNav button.active{background:#f0eaff;color:#6437ce;border-color:#d9caff}
+.card{border-radius:18px}
+button,.file{border-radius:12px}
+.tabs button[aria-selected=true]{background:linear-gradient(100deg,#6847e9,#9a54ed);border-color:transparent}
+#pageBox{background:#fff;border:1px solid #e8e5ef}
+#view{box-shadow:0 18px 48px #25213b2b;border-radius:4px}
+#bottomNav{position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;justify-content:space-around;gap:4px;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#ffffffed;backdrop-filter:blur(18px);border-top:1px solid #e9e5f0}
+#bottomNav button{border:0;background:transparent;color:#77718f;padding:5px 8px;display:grid;gap:2px;justify-items:center;font-size:11px;min-width:0;flex:1;border-radius:12px}
+#bottomNav button .navIcon{font-size:21px;line-height:1.1}
+#bottomNav button.active{color:#7546e8;background:#f2edff;font-weight:800}
+#templateShelf{display:none;gap:16px}
+#templateShelf.active{display:grid}
+#templateShelf .templateTile{min-height:145px}
+#templateShelf .templateGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+#editor{gap:14px}
+#studioNav{gap:7px}
+@media(max-width:600px){#templateGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.templateTile{padding:10px 5px;min-height:116px}.templateIcon{width:52px;height:52px;font-size:26px;border-radius:15px}#studioStats{grid-template-columns:repeat(2,minmax(0,1fr))}#studioStats .card:last-child{grid-column:1/-1}#bookSort{max-width:none;width:100%}#books{grid-template-columns:repeat(2,minmax(0,1fr))}#books>.card{min-height:218px}#homeHero{min-height:190px}#homeHero h2{font-size:31px}}
+@media(min-width:850px){#editor{grid-template-columns:220px minmax(0,1fr)}#studioNav{top:92px}}
+
+body:has(#editor:not([hidden])) #bottomNav{display:none}
+
+/* Screenshot-inspired guided publishing editor */
+#editor{gap:14px}#editorTopbar{display:grid;gap:12px;background:#fff;border:1px solid #ece9f1;border-radius:18px;padding:14px;position:sticky;top:65px;z-index:5}#editorTopbar>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px}#editorBookName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.viewSwitch{display:grid;grid-template-columns:1fr 1fr;background:#f4f3f7;padding:4px;border-radius:13px}.viewSwitch button{background:transparent;color:#666;border:0;padding:10px}.viewSwitch button[aria-pressed=true]{background:#fff;color:#24212b;box-shadow:0 2px 8px #24204418}.editorPanel{background:#fff;border:1px solid #ece9f1;border-radius:20px;padding:clamp(15px,3vw,28px);gap:17px}.panelIntro{display:flex;align-items:center;gap:14px;margin-bottom:5px}.panelIntro h2{font-size:22px;margin:0;letter-spacing:-.7px}.panelIntro p{color:#898896;margin:3px 0 0}.introIcon{width:54px;height:54px;flex:0 0 54px;border-radius:15px;background:#fff0f6;color:#df4f91;display:grid;place-items:center;font-size:27px}.formGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.formGrid .wide{grid-column:1/-1}.editorPanel label{font-size:15px;font-weight:600;color:#393744}.editorPanel label em{color:#e54e91;font-style:normal}.editorPanel label small{font-weight:400;color:#999}.editorPanel input,.editorPanel textarea,.editorPanel select{border:1px solid #e5e3e9;border-radius:12px;padding:13px;background:#fff;color:#25232c}.editorPanel textarea{min-height:110px}.privacyNote{background:#f8f7fa;border:1px solid #efedf2;border-radius:12px;padding:14px;color:#85818d;font-size:13px}.sectionDivider{height:1px;background:#eceaf0;margin:4px 0}.editorPanel h3{font-size:17px;margin:0}.checkLabel{display:flex!important;grid-template-columns:auto 1fr;align-items:center;gap:9px!important}.checkLabel input{width:20px;height:20px}.nextStep button{width:100%;background:#fff5fa;color:#c33f7e;border:1px solid #f4d6e5}.matterItem{border-bottom:1px solid #f0eef2;padding:8px 0}.toggleLabel{display:flex!important;align-items:center;justify-content:space-between;font-weight:500!important;min-height:44px}.toggleLabel input{appearance:none;width:48px;height:28px;border:0;background:#e9e8ed;border-radius:20px;padding:3px;position:relative;cursor:pointer}.toggleLabel input:before{content:'';display:block;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0002;transition:transform .18s}.toggleLabel input:checked{background:#df4f91}.toggleLabel input:checked:before{transform:translateX(20px)}.coverMiniPreview{min-height:210px;max-width:230px;margin:auto;border-radius:12px;background:linear-gradient(145deg,#30244d,#8554a9);color:white;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px;gap:15px;box-shadow:0 12px 28px #21152b25}.coverMiniPreview strong{font:700 23px Georgia,serif}.coverMiniPreview span{font-size:13px;letter-spacing:1px;text-transform:uppercase}#editor .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;position:sticky;top:0;z-index:6;background:#fff;padding:8px;border:1px solid #ece9f1;border-radius:16px}#editor .tabs button{min-width:0;border-radius:12px;font-size:12px;padding:10px 4px;background:#fff;color:#666;border:1px solid #ece9f1}#editor .tabs button[aria-selected=true]{background:#fff0f6;color:#d34587;border-color:#f4d4e3;box-shadow:none}#studioNav{align-self:start}#studioNav strong{font-size:12px;letter-spacing:1px;color:#999}#studioNav button{font-size:13px}#studioNav #navPages{max-height:45vh;overflow:auto}#chapters .card{background:#fff;border-radius:15px;border:1px solid #ebe8ef;box-shadow:0 5px 18px #24204408}#chapters .card input{background:#fff}@media(min-width:850px){#editorTopbar{grid-column:1/-1;grid-row:1;grid-template-columns:1fr 360px;align-items:center}#editor>.tabs{grid-column:1/-1;grid-row:2;top:0}#studioNav{grid-row:3;top:155px}#editor>[data-panel]{grid-row:3}#editor>[data-panel][hidden]{display:none!important}}@media(max-width:560px){.formGrid{grid-template-columns:1fr}.formGrid .wide{grid-column:auto}#editorTopbar>div:first-child{align-items:flex-start;flex-direction:column}.editorPanel{padding:15px}.panelIntro h2{font-size:19px}#editor .tabs button{font-size:11px}}
+
+
+/* personal home */
+body:has(#shelf:not([hidden])) header{display:none}
+#homeHero{position:relative;overflow:hidden;padding:0;min-height:430px;border:0;border-radius:24px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,#2b4566,#58779c);color:#fff}
+#heroPhoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+#homeHero:after{content:'';position:absolute;inset:0;background:linear-gradient(#0d172655,transparent 25%,transparent 55%,#0d1726e6)}
+.heroTop,.heroText{position:relative;z-index:1;padding:16px 18px}
+.heroTop{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+#settingsBtn{width:44px;height:44px;padding:0;border-radius:50%;background:#0d172699;border:1px solid #fff;color:#fff;font-size:20px}
+.heroText{display:grid;justify-items:center;gap:6px;text-align:center}
+#homeHero .heroText p{margin:0;color:#ffd27a;font-weight:700}
+#homeHero .heroText h2{margin:0;font:700 clamp(38px,12vw,64px)/1.05 Georgia,serif;letter-spacing:3px;color:#fff}
+.photoBtn{position:relative;display:inline-block;font-size:13px;padding:9px 16px;border:1px solid #fff;border-radius:999px;background:#0d172699;cursor:pointer}
+.photoBtn input{position:absolute;opacity:0;width:1px;height:1px}
+#resume{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}
+#resume .bookCoverTile{width:74px;height:112px;margin:0;padding:6px;font-size:12px;overflow:hidden}
+#resume h3{margin:2px 0 8px;font:700 19px Georgia,serif;overflow-wrap:anywhere}
+#books>.card{border-bottom:9px solid #9a6433}
+.bookCoverTile{cursor:pointer;overflow:hidden;border-radius:4px 10px 10px 4px}
+#startBox{position:sticky;bottom:74px;z-index:4;display:grid;gap:8px}
+#startChoices{display:grid;gap:8px;padding:10px;border-radius:18px;background:var(--card);box-shadow:0 10px 30px #0004}
+#startBtn{min-height:56px;border-radius:999px;font-size:17px;border:0;color:#2a1a02;background:#ffc65c;box-shadow:0 0 24px #ffb83399;animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 36px #ffb833}}
+#splash{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:22px;background:#14243b;color:#fff;font:700 24px Georgia,serif;animation:bye .5s 1.6s forwards;pointer-events:none}
+.openBook{display:flex;perspective:600px}
+.openBook i{width:62px;height:88px;background:#fbf1dc;border:3px solid #ffc65c}
+.openBook i:first-child{transform-origin:right;animation:openL 1s ease-out both}
+.openBook i:last-child{transform-origin:left;animation:openR 1s ease-out both}
+@keyframes openL{from{transform:rotateY(88deg)}}
+@keyframes openR{from{transform:rotateY(-88deg)}}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}#startBtn{animation:none}}
+
+/* premium: navy, ivory and gold */
+:root{color-scheme:light;--bg:#f4f1ea;--canvas:#f4f1ea;--card:#fffdf8;--ink:#14243b;--mute:#66707e;--line:#e4dccb;--accent:#14243b;--on:#fff;--gold:#b98b35;--soft:#f3ead6;--violet:#8a6420}
+body{background:var(--canvas)}
+#homeHero{box-shadow:0 22px 45px #14243b45}
+h2,h3,.homeSectionHead h2,.panelIntro h2{font-family:Georgia,serif;color:#14243b}
+.templateTile:nth-child(n) .templateIcon{width:54px;height:72px;border-radius:3px 9px 9px 3px;background:linear-gradient(90deg,#b98b35 0 6px,#14243b 6px);color:#ffd98a;box-shadow:3px 4px 0 #d9cdb2}
+.templateTile:nth-child(2n) .templateIcon{background:linear-gradient(90deg,#b98b35 0 6px,#5b2333 6px)}
+.templateTile:nth-child(3n) .templateIcon{background:linear-gradient(90deg,#b98b35 0 6px,#1f4d43 6px)}
+.tabs button[aria-selected=true],#editor .tabs button[aria-selected=true]{background:#14243b;color:#ffd98a;border-color:#b98b35}
+#bottomNav button.active{color:#8a6420;background:#f3ead6}
+.introIcon,.nextStep button{background:#f3ead6;color:#14243b;border-color:#e4d3aa}
+.toggleLabel input:checked{background:#b98b35}
+.tools{display:flex!important;gap:6px;flex-direction:row!important;justify-content:flex-start!important}
+.tools button{padding:8px 12px;font-size:13px}
+#editorTopbar{position:static}
+#spreadBox,#spread~*{min-width:0}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details>*+*{margin-top:8px}
+#settings h3{margin:8px 0 0}
+#spreadBox{display:flex;gap:4px;align-items:flex-start}#spreadBox canvas{flex:1;min-width:0}
+header h1:before{color:#b98b35!important}
+body.focus .panelIntro,body.focus .formGrid,body.focus .privacyNote,body.focus .sectionDivider,body.focus details,body.focus .nextStep,body.focus #editorTabs,body.focus #studioNav,body.focus .viewSwitch{display:none!important}
+body.focus #story,body.focus #pageText{min-height:70vh!important}
+
+/* home: light creative layout */
+body:has(#shelf:not([hidden])),body:has(#templateShelf.active){background:#fff}
+body:has(#shelf:not([hidden])) main{padding:0 16px 170px}
+#shelf{gap:16px}
+#homeHero{margin:0 -16px;border-radius:0;box-shadow:none;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;padding:56px 16px 6px;border:0;color:#3b2fa8;text-align:center;background:linear-gradient(#fff0,#fff 96%),linear-gradient(105deg,#a9ecee,#dfe6ff 48%,#cfa9fb)}
+#homeHero:after{background:linear-gradient(#fff0 35%,#fff 94%)}
+#heroPhoto{object-position:50% 18%}
+#homeHero p,#homeHero h2,.photoBtn{position:relative;z-index:1}
+#homeHero p{margin:0;font-weight:700;color:#3b2fa8;text-shadow:0 0 8px #fff,0 0 8px #fff}
+#homeHero h2{margin:0;font:600 clamp(25px,7.4vw,42px)/1.15 system-ui,sans-serif;letter-spacing:-1px;background:linear-gradient(90deg,#1769c7,#7a2ff0);-webkit-background-clip:text;background-clip:text;color:transparent}
+#homeHero:has(#heroPhoto:not([hidden])){min-height:390px}
+#homeHero:has(#heroPhoto:not([hidden])) h2{background:none;color:#2b1d8f;text-shadow:0 0 10px #fff,0 0 10px #fff,0 0 16px #fff}
+.photoBtn{position:absolute!important;top:12px;right:12px;background:#ffffffd9;border-color:#ddd3fb;color:#4b2bb0;font-weight:700}
+#homeSearchWrap{max-width:none}
+#homeSearchWrap:before{top:8px}
+.homeSectionHead h2{font:600 20px system-ui,sans-serif;color:#1d1e26}
+.homeSectionHead button{color:#6a3fe0}
+#books{display:flex;gap:12px!important;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+#books>.card{flex:0 0 132px;min-height:0;border:0;box-shadow:none;background:none;scroll-snap-align:start;gap:4px}
+#books>.card:before{display:none}
+.bookCoverTile{width:100%;height:205px;margin:0;border-radius:12px;box-shadow:0 3px 10px #0003}
+#shelf:not(.all) #books>.card>strong,#shelf:not(.all) #books>.card>.muted,#shelf:not(.all) #books>.card>.row,#shelf:not(.all) #bookSort,#shelf:not(.all) #studioStats{display:none}
+#shelf.all #books{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible}
+#shelf.all #homeHero,#shelf.all #startSection,#shelf.all #seeDesigns{display:none}
+#studioStats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#studioStats .card:last-child{grid-column:auto!important}
+#startSection{display:grid;gap:14px}
+#templateGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px}
+.act{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;background:none;border:0;box-shadow:none;padding:0;color:#2b2c36;font:600 12px/1.25 system-ui,sans-serif;text-align:center;cursor:pointer;min-width:0}
+.act input{position:absolute;opacity:0;width:1px;height:1px}
+.ic{width:60px;height:66px;border-radius:15px;display:grid;place-items:center;box-shadow:0 5px 12px #3b2a7a26}
+.ic svg{width:32px;height:32px}
+.ic svg,#bottomNav svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.c1{background:linear-gradient(#5b4cf0,#4fc3f7);color:#fff}.c2{background:linear-gradient(#f4621f,#ffa21f);color:#fff}
+.c3{background:linear-gradient(#e8334f,#f74f9a);color:#fff}.c4{background:#eee9ff;color:#7236e8}
+#startBtn{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:31;width:60px;height:60px;min-height:0;padding:0;border-radius:50%;font-size:32px;line-height:1;background:#8b3dff;color:#fff;animation:none;box-shadow:0 8px 22px #6b2fd066}
+#startChoices{position:fixed;right:16px;bottom:calc(148px + env(safe-area-inset-bottom,0px));z-index:31}
+body:has(#shelf[hidden]) #startBtn{display:none}
+#shelf>#startBtn{font-size:36px;min-height:60px;line-height:56px}
+#bottomNav{background:#fff}
+#bottomNav button{white-space:nowrap}
+#bottomNav button.active{color:#7236e8;background:#f1ebff}
+#bottomNav svg{width:23px;height:23px}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="openBook"><i></i><i></i></div><p>Karibu, KISAKALI</p></div>
 <header><h1>E-book Studio</h1><button id="back" class="alt" hidden>My books</button></header>
 <main>
 <section id="shelf">
-  <button id="new">New book: paste whole story</button>
-  <button id="newPages">New book: write page by page</button>
-  <div id="books" style="display:grid;gap:8px"></div>
+  <div id="homeHero">
+    <img id="heroPhoto" alt="My photo" hidden>
+    <label class="photoBtn"><span id="photoLabel">Add my photo</span><input id="heroInput" type="file" accept="image/*"></label>
+    <p>Karibu, KISAKALI</p>
+    <h2>What will you write today?</h2>
+  </div>
+  <div id="homeSearchWrap"><input id="bookSearch" type="search" placeholder="Search your books" aria-label="Search your books"></div>
+  <div id="settings" class="card" hidden>
   <div class="row">
     <button id="backup" class="alt">Save backup file</button>
     <label class="file alt">Restore backup<input id="restore" type="file" accept=".json,application/json"></label>
   </div>
   <p class="muted">Books are saved on this device only. Clearing browser data can erase them, so save a backup file often.</p>
+    <button id="removePhoto" class="alt">Remove my photo</button>
+    <h3>Recently deleted</h3><div id="trash"></div>
+    <h3>Archived books</h3><div id="archive"></div>
+    <p class="muted" id="storage"></p><p class="muted">Version 5. Updates install automatically when you are online.</p>
+  </div>
+  <div id="resume" hidden></div><button id="settingsBtn" hidden></button>
+  <div class="homeSectionHead"><h2>Continue designing</h2><button type="button" id="seeDesigns" aria-label="See all your books">See all ›</button></div>
+  <select id="bookSort" aria-label="Sort books"><option value="updated">Recently updated</option><option value="title">Title A–Z</option><option value="words">Most words</option></select>
+  <div id="books"></div>
+  <div id="studioStats"><div class="card"><span class="muted">Books</span><strong class="statValue" id="statBooks">0</strong></div><div class="card"><span class="muted">Words</span><strong class="statValue" id="statWords">0</strong><span class="muted" id="readTime"></span></div><div class="card"><span class="muted">Pages</span><strong class="statValue" id="statPages">0</strong><span id="statChapters" hidden></span></div></div>
+  <div id="startSection"><div class="homeSectionHead"><h2>Start designing</h2><button type="button" id="seeTemplates">Templates ›</button></div><div id="templateGrid"><button type="button" class="act" id="new"><span class="ic c1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 10h14M5 15h9"/></svg></span><span>Paste story</span></button><button type="button" class="act" id="newPages"><span class="ic c2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM4 7v14"/></svg></span><span>Page by page</span></button><button type="button" class="act" data-template="cover"><span class="ic c3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h5"/></svg></span><span>Ebook cover</span></button><label class="act"><span class="ic c4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></svg></span><span>Upload text</span><input id="upload" type="file" accept=".txt,text/plain"></label><button type="button" class="act" data-template="novel"><span class="ic c2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v13"/></svg></span><span>Novel</span></button><button type="button" class="act" data-template="poetry"><span class="ic c3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4 7 10 6 18M6 18l-2 3M8 14h7"/></svg></span><span>Poetry</span></button><button type="button" class="act" data-template="children"><span class="ic c1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6 .8-4.5 4.3 1.2 6.2L12 17l-5.7 3.3 1.2-6.2L3 9.8 9 9z"/></svg></span><span>Children</span></button><button type="button" class="act" data-template="business"><span class="ic c4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span>Business</span></button></div></div>
+  <div id="startChoices" hidden><button type="button" data-go="new">Paste the whole story</button><button type="button" data-go="newPages" class="alt">Write page by page</button></div>
+  <button id="startBtn" aria-label="Start a new story" aria-expanded="false">+</button>
 </section>
 
 <section id="editor" hidden>
-  <nav class="tabs">
-    <button data-tab="story">Story</button><button data-tab="chapters">Chapters</button><button data-tab="design">Design</button><button data-tab="extras">Extras</button><button data-tab="preview">Preview</button>
+  <div id="editorTopbar">
+    <div><strong id="editorBookName">Untitled book</strong><span class="muted" id="editorSaveState">Saved on this device</span></div>
+    <div class="tools"><button type="button" class="alt" id="undo">↶ Undo</button><button type="button" class="alt" id="redo">↷ Redo</button><button type="button" class="alt" id="focusBtn">Focus</button></div>
+    <div class="viewSwitch" role="group" aria-label="Editor view"><button type="button" id="editorMode" aria-pressed="true">Editor</button><button type="button" id="previewMode" aria-pressed="false">Book preview</button></div>
+  </div>
+  <nav id="studioNav" aria-label="Book navigator"><strong>BOOK WORKSPACE</strong><button type="button" data-jump="story">▤ &nbsp; Book details</button><button type="button" data-jump="chapters">☷ &nbsp; Chapters</button><button type="button" data-jump="design">✧ &nbsp; Design</button><button type="button" data-jump="layout">▧ &nbsp; Layout & matter</button><p class="muted" id="navBookTitle">No book selected</p><div id="navPages"></div></nav>
+  <nav class="tabs" id="editorTabs" aria-label="Editor sections">
+    <button data-tab="story">▢ Book details</button><button data-tab="chapters">☷ Chapters</button><button data-tab="design">◉ Design</button><button data-tab="layout">☷ Layout</button>
   </nav>
 
-  <section data-panel="story">
-    <label>Title<input data-k="title"></label>
-    <label>Subtitle<input data-k="subtitle"></label>
-    <label>Author<input data-k="author"></label>
-    <label>How you add your story<select data-k="mode"><option value="whole">Whole story at once</option><option value="pages">Page by page</option></select></label>
+  <section data-panel="story" class="editorPanel">
+    <div class="panelIntro"><span class="introIcon">▢</span><div><h2>Let’s make it your own</h2><p>Every great book starts with a few details.</p></div></div>
+    <div class="formGrid">
+      <label class="wide">Book title <em>*</em><input data-k="title" placeholder="Enter your book title"></label>
+      <label class="wide">Subtitle<input data-k="subtitle" placeholder="A subtitle that tells readers more"></label>
+      <label>Author name<input data-k="author" placeholder="Author name"></label>
+      <label>Publisher <small>optional</small><input data-k="publisher" placeholder="Publishing name"></label>
+      <label class="wide">Book description<textarea data-k="description" placeholder="Describe what your book is about"></textarea></label>
+    </div>
+    <div class="privacyNote">♧ &nbsp; Your manuscript stays on this device. No account or upload is required.</div>
+    <div class="sectionDivider"></div>
+    <h3>Write your manuscript</h3>
+    <label>How you add your story<select data-k="mode"><option value="whole">Whole story at once</option><option value="pages">Page by page</option><option value="chapters">Arranged chapters</option></select></label>
+    <details class="card"><summary>Find and replace</summary><input id="find" placeholder="Find" aria-label="Find"><input id="repl" placeholder="Replace with" aria-label="Replace with"><button type="button" class="alt" id="replaceAll">Replace all</button><p class="muted" id="findInfo"></p></details>
+    <details class="card"><summary>Version history</summary><button type="button" class="alt" id="saveVersion">Save a version now</button><div id="versions"></div></details>
     <div id="pageBox" class="card">
-      <strong id="pageNum"></strong>
-      <textarea id="pageText" aria-label="Text of this page" style="min-height:40vh" placeholder="Type or paste one page"></textarea>
-      <label style="display:flex;gap:8px;align-items:center"><input id="pageChapter" type="checkbox" style="width:20px;height:20px"> This page starts a chapter</label>
+      <strong id="pageNum"></strong><textarea id="pageText" aria-label="Text of this page" style="min-height:40vh" placeholder="Write this page"></textarea>
+      <label class="checkLabel"><input id="pageChapter" type="checkbox"> This page starts a chapter</label>
       <input id="pageTitle" aria-label="Chapter title" placeholder="Chapter title (optional)">
       <div class="row"><button class="alt" id="pgPrev">Previous</button><button class="alt" id="pgNext">Next</button></div>
-      <button id="pgAdd">Add page after this one</button>
+      <button id="pgAdd">＋ Add page after this one</button><button type="button" class="alt" id="pgCopy">Duplicate page</button>
       <div class="row"><button class="alt" id="pgUp">Move earlier</button><button class="alt" id="pgDown">Move later</button><button class="alt" id="pgDel">Delete page</button></div>
     </div>
-    <label id="wholeBox">Story<textarea id="story" data-k="story" placeholder="Paste your whole story here"></textarea></label>
+    <label id="wholeBox">Your manuscript<textarea id="story" data-k="story" placeholder="Paste or write your complete manuscript here"></textarea></label>
     <p class="muted" id="words"></p>
+    <div class="nextStep"><button type="button" data-jump="chapters">Next: organise your chapters&nbsp; →</button></div>
   </section>
 
-  <section data-panel="chapters">
-    <p class="muted" id="pageHint">In page by page mode, chapters start on the pages you ticked.</p>
-    <label id="splitBox">Split the story by
-      <select data-k="split">
-        <option value="headings">Headings I wrote (Chapter 1, Sura ya 1)</option>
-        <option value="count">Number of chapters</option>
-        <option value="words">Words per chapter</option>
-        <option value="one">No chapters</option>
-      </select></label>
-    <label id="countBox">Number of chapters<input data-k="count" type="number" min="1" max="200"></label>
-    <label id="wordsBox">Words per chapter<input data-k="per" type="number" min="100" step="100"></label>
-    <div id="chapters" style="display:grid;gap:8px"></div>
+  <section data-panel="chapters" class="editorPanel" hidden>
+    <div class="panelIntro"><span class="introIcon">☷</span><div><h2>Shape your chapters</h2><p>Organise your manuscript without breaking paragraphs.</p></div></div>
+    <p class="muted" id="pageHint">In page-by-page mode, chapters start on pages you mark.</p>
+    <label id="splitBox">Split the story by<select data-k="split"><option value="headings">Headings I wrote (Chapter 1, Sura ya 1)</option><option value="count">Number of chapters</option><option value="words">Words per chapter</option><option value="one">No chapters</option></select></label>
+    <div class="formGrid"><label id="countBox">Number of chapters<input data-k="count" type="number" min="1" max="200"></label><label id="wordsBox">Words per chapter<input data-k="per" type="number" min="100" step="100"></label></div>
+    <button type="button" id="arrange">Arrange chapters by hand</button>
+    <div id="chapters" style="display:grid;gap:10px"></div>
+    <div class="nextStep"><button type="button" data-jump="design">Next: design your book&nbsp; →</button></div>
   </section>
 
-  <section data-panel="design">
-    <label>Ready themes<select id="theme"><option value="">Choose a theme</option></select></label>
-    <div class="row">
-      <label>Page colour<input data-k="page" type="color"></label>
-      <label>Text colour<input data-k="ink" type="color"></label>
-    </div>
-    <div class="row">
-      <label>Title highlight<select data-k="mark"><option value="band">Colour band</option><option value="marker">Highlighter</option><option value="line">Underline</option><option value="none">None</option></select></label>
-      <label>Highlight colour<input data-k="accent" type="color"></label>
-    </div>
-    <div class="row">
-      <label>Font<select data-k="font"><option value="times">Classic serif</option><option value="helvetica">Clean sans</option><option value="courier">Typewriter</option></select></label>
-      <label>Text size<select data-k="size"><option>14</option><option>16</option><option>18</option><option>20</option><option>22</option></select></label>
-    </div>
-    <label>Cover colour<input data-k="cover" type="color"></label>
-    <label>Cover picture<input type="file" accept="image/*" data-pic="coverPic"></label>
-    <button class="alt" data-clear="coverPic">Remove cover picture</button>
+  <section data-panel="design" class="editorPanel" hidden>
+    <div class="panelIntro"><span class="introIcon">◉</span><div><h2>Give your book a style</h2><p>Choose the visual identity for your pages and cover.</p></div></div>
+    <label>Design theme<select id="theme"><option value="">Choose a theme</option></select></label>
+    <div class="formGrid"><label>Page colour<input data-k="page" type="color"></label><label>Text colour<input data-k="ink" type="color"></label><label>Title highlight<select data-k="mark"><option value="band">Colour band</option><option value="marker">Highlighter</option><option value="line">Underline</option><option value="none">None</option></select></label><label>Highlight colour<input data-k="accent" type="color"></label><label>Font<select data-k="font"><option value="times">Classic serif</option><option value="helvetica">Clean sans</option><option value="courier">Typewriter</option></select></label><label>Text size<select data-k="size"><option>14</option><option>16</option><option>18</option><option>20</option><option>22</option></select></label></div>
+    <div class="sectionDivider"></div><h3>Cover design</h3>
+    <label>Cover background colour<input data-k="cover" type="color"></label>
+    <label>Title position on cover<select data-k="titlePos"><option value="130">Top</option><option value="230">Upper middle</option><option value="360">Middle</option><option value="520">Bottom</option></select></label>
+    <label>Cover image<input type="file" accept="image/*" data-pic="coverPic"></label>
+    <div class="row"><button class="alt" data-clear="coverPic">Remove cover picture</button></div>
+    <div class="coverMiniPreview" id="coverMini"><strong id="coverMiniTitle">Your book title</strong><span id="coverMiniAuthor">Author name</span></div>
+    <div class="nextStep"><button type="button" data-jump="layout">Next: layout & publishing details&nbsp; →</button></div>
   </section>
 
-  <section data-panel="extras">
-    <label>Dedication<textarea data-k="dedication"></textarea></label>
-    <label>Copyright page<textarea data-k="copyright" placeholder="© 2026 Your name. All rights reserved."></textarea></label>
-    <label>About the author<textarea data-k="about"></textarea></label>
-    <p class="muted">Empty boxes are left out of the book.</p>
+  <section data-panel="layout" class="editorPanel" hidden>
+    <div class="panelIntro"><span class="introIcon">▧</span><div><h2>Layout & book structure</h2><p>Fine-tune readability and include your front and back matter.</p></div></div>
+    <h3>Page layout</h3>
+    <div class="formGrid"><label>Page margins<select data-k="margin"><option value="36">Narrow</option><option value="50">Standard</option><option value="64">Wide</option></select></label><label>Line spacing<select data-k="lineSpacing"><option value="1.35">Compact</option><option value="1.5">Comfortable</option><option value="1.7">Relaxed</option><option value="1.9">Wide</option></select></label></div>
+    <div class="sectionDivider"></div><h3>Front & back matter</h3>
+    <p class="muted">Switch on the sections you want to include. Empty sections are skipped.</p>
+    <div class="matterItem"><label class="toggleLabel"><span>Copyright</span><input type="checkbox" data-matter="copyright"></label><textarea data-k="copyright" data-matter-text="copyright" placeholder="© 2026 Your name. All rights reserved." hidden></textarea></div>
+    <div class="matterItem"><label class="toggleLabel"><span>Dedication</span><input type="checkbox" data-matter="dedication"></label><textarea data-k="dedication" data-matter-text="dedication" placeholder="Dedicated to…" hidden></textarea></div>
+    <div class="matterItem"><label class="toggleLabel"><span>Foreword</span><input type="checkbox" data-matter="foreword"></label><textarea data-k="foreword" data-matter-text="foreword" placeholder="Write the foreword…" hidden></textarea></div>
+    <div class="matterItem"><label class="toggleLabel"><span>Preface</span><input type="checkbox" data-matter="preface"></label><textarea data-k="preface" data-matter-text="preface" placeholder="Write your preface…" hidden></textarea></div>
+    <div class="matterItem"><label class="toggleLabel"><span>Acknowledgements</span><input type="checkbox" data-matter="acknowledgements"></label><textarea data-k="acknowledgements" data-matter-text="acknowledgements" placeholder="Thank the people who helped…" hidden></textarea></div>
+    <div class="matterItem"><label class="toggleLabel"><span>Epilogue</span><input type="checkbox" data-matter="epilogue"></label><textarea data-k="epilogue" data-matter-text="epilogue" placeholder="How it ends…" hidden></textarea></div>
+    <div class="matterItem"><label class="toggleLabel"><span>Appendix</span><input type="checkbox" data-matter="appendix"></label><textarea data-k="appendix" data-matter-text="appendix" placeholder="Extra material…" hidden></textarea></div>
+    <div class="matterItem"><label class="toggleLabel"><span>Glossary</span><input type="checkbox" data-matter="glossary"></label><textarea data-k="glossary" data-matter-text="glossary" placeholder="Word: meaning (one per line)" hidden></textarea></div>
+    <div class="matterItem"><label class="toggleLabel"><span>About the author</span><input type="checkbox" data-matter="about"></label><textarea data-k="about" data-matter-text="about" placeholder="Tell readers about the author…" hidden></textarea></div>
+    <div class="matterItem"><label class="toggleLabel"><span>References</span><input type="checkbox" data-matter="references"></label><textarea data-k="references" data-matter-text="references" placeholder="List your references…" hidden></textarea></div>
+    <div class="matterItem"><label class="toggleLabel"><span>Back cover</span><input type="checkbox" data-matter="backcover"></label><textarea data-k="backcover" data-matter-text="backcover" placeholder="Describe the book for readers…" hidden></textarea></div>
+    <label class="checkLabel"><input type="checkbox" id="titlePage"> Add a title page</label><label class="checkLabel"><input type="checkbox" id="headers"> Book title at the top of pages</label>
+    <div class="nextStep"><button type="button" id="previewFromLayout">Preview your book&nbsp; →</button></div>
   </section>
 
-  <section data-panel="preview">
-    <div class="card" id="check"></div>
-    <canvas id="view" width="1000" height="1600"></canvas>
-    <div class="row" style="flex-wrap:nowrap">
-      <button class="alt" id="prev">Previous</button><p class="muted" id="num" style="text-align:center;align-self:center"></p><button class="alt" id="next">Next</button>
-    </div>
-    <div class="row"><button id="pdf">Download PDF</button><button id="epub" class="alt">Download EPUB</button></div>
-    <p class="muted" id="status" role="status"></p>
+  <section data-panel="preview" class="editorPanel" hidden>
+    <div class="panelIntro"><span class="introIcon">▣</span><div><h2>Book preview</h2><p>Review your pages before publishing.</p></div></div>
+    <div class="card" id="check"></div><div id="spreadBox"><canvas id="view" width="1000" height="1600"></canvas><canvas id="view2" width="1000" height="1600" hidden></canvas></div>
+    <div class="row" style="flex-wrap:nowrap"><button class="alt" id="prev">Previous</button><p class="muted" id="num" style="text-align:center;align-self:center"></p><button class="alt" id="next">Next</button></div>
+    <label class="checkLabel"><input type="checkbox" id="spread"> Two-page view</label><div class="row"><button id="pdf">Download PDF</button><button id="epub" class="alt">Download EPUB</button><button id="docx" class="alt">Word (DOCX)</button><button id="txt" class="alt">Text (TXT)</button><button id="coverPng" class="alt">Cover image</button></div><p class="muted" id="status" role="status"></p>
   </section>
 </section>
+<section id="templateShelf" aria-label="Templates library">
+  <div class="homeSectionHead"><h2>Explore templates</h2><button type="button" id="closeTemplates">Back home</button></div>
+  <p class="muted">Choose a starting point. You can change the text, colours and book design later.</p>
+  <div class="templateGrid">
+    <button class="templateTile" data-template="cover"><span class="templateIcon">▣</span><strong>E-book cover</strong></button>
+    <button class="templateTile" data-template="novel"><span class="templateIcon">▤</span><strong>Novel / Fiction</strong></button>
+    <button class="templateTile" data-template="textbook"><span class="templateIcon">▧</span><strong>Textbook</strong></button>
+    <button class="templateTile" data-template="poetry"><span class="templateIcon">❝</span><strong>Poetry collection</strong></button>
+    <button class="templateTile" data-template="children"><span class="templateIcon">✿</span><strong>Children's book</strong></button>
+    <button class="templateTile" data-template="business"><span class="templateIcon">▥</span><strong>Business / Guide</strong></button>
+    <button class="templateTile" data-template="biography"><span class="templateIcon">✧</span><strong>Biography</strong></button>
+    <button class="templateTile" data-template="magazine"><span class="templateIcon">▣</span><strong>Magazine</strong></button>
+  </div>
+</section>
+<nav id="bottomNav" aria-label="Main navigation"><button class="active" data-home-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></button><button data-home-nav="designs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 2h9v11H3z"/></svg><span>My books</span></button><button data-home-nav="templates"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M11 4v16M11 11h9"/></svg><span>Templates</span></button><button data-home-nav="studio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Create</span></button><button data-home-nav="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg><span>More</span></button></nav>
 <p class="muted" id="saved" role="status"></p>
-<p class="muted">Version 2</p>
 </main>
 <script>/*!
 
@@ -542,7 +799,7 @@ const THEMES={"Classic ivory":{page:"#fbf7ea",ink:"#22201b",accent:"#c99a3b",cov
 "Sepia":{page:"#f1e3c8",ink:"#3a2a18",accent:"#a0522d",cover:"#5b3420",font:"times",mark:"band"},
 "Night":{page:"#14171c",ink:"#e6e6e6",accent:"#e0b450",cover:"#0b0d12",font:"helvetica",mark:"line"},
 "Bright marker":{page:"#fffdf5",ink:"#1c1c1c",accent:"#ffe14d",cover:"#7a2e4d",font:"times",mark:"marker"}};
-const blank=()=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:"",subtitle:"",author:"",story:"",mode:"whole",sheets:[{text:""}],split:"headings",count:5,per:1500,size:"16",...THEMES["Classic ivory"],dedication:"",copyright:"",about:"",coverPic:"",titles:[],updated:Date.now()});
+const blank=()=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:"",subtitle:"",author:"",publisher:"",description:"",story:"",mode:"whole",sheets:[{text:""}],split:"headings",count:5,per:1500,size:"16",...THEMES["Classic ivory"],dedication:"",copyright:"",preface:"",acknowledgements:"",about:"",references:"",foreword:"",epilogue:"",appendix:"",glossary:"",backcover:"",blocks:[],versions:[],deleted:0,archived:false,titlePage:false,headers:false,titlePos:"230",matter:{copyright:false,dedication:false,preface:false,acknowledgements:false,about:false,references:false},margin:"50",lineSpacing:"1.5",coverPic:"",titles:[],updated:Date.now()});
 let book=null,db=null,pages=[],cur=0,lost=false,long=[],at=0,timer;
 
 /* storage */
@@ -551,45 +808,53 @@ const store=mode=>db.transaction("books",mode).objectStore("books");
 async function openDb(){const r=indexedDB.open("ebook-studio",1);r.onupgradeneeded=()=>r.result.createObjectStore("books",{keyPath:"id"});db=await req(r)}
 async function save(){
   clearTimeout(timer);if(!book||!db)return;
-  try{book.updated=Date.now();await req(store("readwrite").put(book));$("saved").textContent="Saved"}
+  try{book.updated=Date.now();await req(store("readwrite").put(book));$("saved").textContent="Saved";if($("editorSaveState"))$("editorSaveState").textContent="All changes saved"}
   catch(e){$("saved").textContent="Could not save. Your device may be full."}
 }
-const later=()=>{$("saved").textContent="Saving...";clearTimeout(timer);timer=setTimeout(save,400)};
+const later=()=>{$("saved").textContent="Saving...";if($("editorSaveState"))$("editorSaveState").textContent="Saving changes…";clearTimeout(timer);timer=setTimeout(save,400)};
 addEventListener("visibilitychange",()=>{if(document.hidden)save()});
 
 /* splitting: the story text is never edited, only divided between lines */
 const HEAD=/^(#{1,3}\s+.+|(chapter|part|sura(\s+ya)?)\s+([0-9]+|[ivxlc]+|one|two|three|four|five|six|seven|eight|nine|ten|kwanza|pili|tatu)\b.{0,60}|prologue|epilogue|utangulizi)$/i;
 const wc=s=>s.split(/\s+/).filter(Boolean).length;
 function split(b){
-  const lines=b.story.replace(/\r/g,"").split("\n").map(l=>l.trimEnd()).filter(l=>l.trim());
-  if(!lines.length)return [];
+  // Paragraphs are indivisible units. Newlines inside a paragraph are retained.
+  const source=b.story.replace(/\r\n?/g,"\n");
+  const marked=source.split("\n").map(l=>HEAD.test(l.trim())?"\n"+l+"\n":l).join("\n");
+  const blank=/\n[ \t]*\n/.test(source.trim());
+  const paras=marked.split(blank?/\n\s*\n/:/\n/).map(x=>x.trim()).filter(Boolean);
+  if(!paras.length)return [];
   if(b.split==="headings"){
     const out=[];
-    for(const l of lines){
-      if(HEAD.test(l.trim()))out.push({head:l.trim().replace(/^#+\s*/,""),lines:[]});
-      else{if(!out.length)out.push({head:"",lines:[]});out[out.length-1].lines.push(l)}
+    for(const para of paras){
+      if(HEAD.test(para.trim()))out.push({head:para.trim().replace(/^#+\s*/,""),lines:[]});
+      else{if(!out.length)out.push({head:"",lines:[]});out[out.length-1].lines.push(para)}
     }
     return out;
   }
-  const total=lines.reduce((a,l)=>a+wc(l),0);
+  const total=paras.reduce((a,p)=>a+wc(p),0);
   let n=b.split==="one"?1:b.split==="count"?+b.count||1:Math.round(total/(+b.per||1500))||1;
-  n=Math.max(1,Math.min(n,lines.length,200));
+  n=Math.max(1,Math.min(n,paras.length,200));
   const out=[];let i=0,done=0;
   for(let k=1;k<=n;k++){
     const goal=total*k/n,part=[];
-    while(i<lines.length){
-      const w=wc(lines[i]);
-      const must=!part.length,room=lines.length-i>n-k;
-      if(!must&&k<n&&(!room||Math.abs(done+w-goal)>Math.abs(done-goal)))break;
-      part.push(lines[i++]);done+=w;
+    while(i<paras.length){
+      const w=wc(paras[i]);
+      const must=!part.length,remaining=paras.length-i,chaptersLeft=n-k;
+      if(!must&&k<n&&(remaining<=chaptersLeft||Math.abs(done+w-goal)>Math.abs(done-goal)))break;
+      part.push(paras[i++]);done+=w;
     }
     out.push({head:"",lines:part});
   }
   return out;
 }
 const rows=t=>t.replace(/\r/g,"").split("\n").map(l=>l.trimEnd()).filter(l=>l.trim());
-const allText=b=>b.mode==="pages"?b.sheets.map(p=>p.text).join("\n"):b.story;
+const allText=b=>b.mode==="chapters"?b.blocks.map(c=>c.lines.join("\n\n")).join("\n\n"):b.mode==="pages"?b.sheets.map(p=>p.text).join("\n"):b.story;
 function chapters(b){
+  if(b.mode==="chapters")return b.blocks.map((c,i)=>{
+    const auto=b.blocks.length>1?"Chapter "+(i+1):"";
+    return {meta:c,lines:c.lines,auto,autoSub:"",title:c.t||auto,sub:c.s||"",img:c.img||"",words:wc(c.lines.join(" "))};
+  });
   if(b.mode==="pages"){
     const out=[];
     b.sheets.forEach((p,i)=>{
@@ -633,15 +898,15 @@ async function layout(b){
   const m=new jspdf.jsPDF({unit:"pt",format:[375,600]});
   const set=(size,style)=>{m.setFont(b.font,style);m.setFontSize(size*.75)};
   const width=t=>m.getTextWidth(t)/.75;
-  const wrap=(t,size,style,max=400)=>{set(size,style);return m.splitTextToSize(plain(t),max*.75)};
-  const size=+b.size;
+  const wrap=(t,size,style,max=maxLine)=>{set(size,style);return m.splitTextToSize(plain(t),max*.75)};
+  const size=+b.size,margin=+b.margin||50,lineSpacing=+b.lineSpacing||1.5,maxLine=500-margin*2;
   let ops,y,list;
   const fresh=()=>{ops=[{rect:[0,0,500,800],fill:b.page}];list.push(ops);y=75};
   const text=(t,x,yy,s,style,color,center)=>{set(s,style);const w=width(t);ops.push({text:t,x:center?x-w/2:x,y:yy,size:s,style,color,w});return w};
   const write=(t,s,style,{center,color=b.ink,gap=0}={})=>{
     for(const line of wrap(t,s,style)){
       if(y>720)fresh();
-      text(line,center?250:50,y,s,style,color,center);y+=s*1.5;
+      text(line,center?250:margin,y,s,style,color,center);y+=s*lineSpacing;
     }
     y+=gap;
   };
@@ -669,15 +934,19 @@ async function layout(b){
   }
   ops=cover;y=230;
   const centre=(t,s,style,gap)=>{for(const l of wrap(t,s,style,420)){text(l,250,y,s,style,coverInk,true);y+=s*1.3}y+=gap};
-  centre(b.title||"Untitled",46,"bold",0);
+  y=+b.titlePos||230;centre(b.title||"Untitled",46,"bold",0);
   ops.push({rect:[205,y-28,90,4],fill:b.accent});y+=20;
   if(b.subtitle)centre(b.subtitle,22,"italic",0);
   if(b.author){y=Math.max(y+30,710);centre(b.author,23,"normal",0)}
 
   const front=[],body=[],starts=[],chs=chapters(b);
   list=front;
-  if(b.copyright.trim()){fresh();y=560;b.copyright.split("\n").forEach(l=>write(l,14,"normal",{center:true}))}
-  if(b.dedication.trim()){fresh();y=260;b.dedication.split("\n").forEach(l=>write(l,19,"italic",{center:true}))}
+  if(b.titlePage){fresh();y=260;write(b.title||"Untitled",34,"bold",{center:true,gap:12});if(b.subtitle)write(b.subtitle,19,"italic",{center:true});if(b.author){y+=60;write(b.author,20,"normal",{center:true})}if(b.publisher){y=690;write(b.publisher,15,"normal",{center:true})}}
+  if(matterEnabled(b,"copyright")&&b.copyright.trim()){fresh();y=560;b.copyright.split("\n").forEach(l=>write(l,14,"normal",{center:true}))}
+  if(matterEnabled(b,"dedication")&&b.dedication.trim()){fresh();y=260;b.dedication.split("\n").forEach(l=>write(l,19,"italic",{center:true}))}
+  for(const [key,label] of FRONT){
+    if(matterEnabled(b,key)&&(b[key]||"").trim()){fresh();y=130;heading(label,28);y+=28;(b[key]||"").split("\n").forEach(l=>write(l,size,"normal",{gap:6}))}
+  }
 
   list=body;
   for(const c of chs){
@@ -697,31 +966,46 @@ async function layout(b){
       if(sh.n&&body.length>before)long.push(sh.n);
     });
   }
-  if(b.about.trim()){fresh();starts.push(body.length);y=130;heading("About the author",26);y+=30;b.about.split("\n").forEach(l=>write(l,size,"normal",{gap:6}))}
-
-  if(chs.length>1){
-    const names=chs.map(c=>c.title+(c.sub?": "+c.sub:""));
-    if(b.about.trim())names.push("About the author");
+  const extras=[];
+  for(const [key,label] of BACK){
+    if(!matterEnabled(b,key)||!(b[key]||"").trim())continue;
+    fresh();extras.push([label,body.length]);y=130;heading(label,26);y+=30;
+    b[key].split("\n").forEach(l=>write(l,size,"normal",{gap:6}));
+  }
+  const entries=[...chs.map((c,i)=>[(c.title||b.title||"Story")+(c.sub?": "+c.sub:""),starts[i]]),...extras];
+  if(entries.length>1){
     list=front;fresh();heading("Contents",30);y+=30;
-    names.forEach((name,i)=>{
-      const rows=wrap(name,17,"normal",340);
-      if(y+rows.length*25>730)fresh();
-      rows.forEach((r,j)=>{
+    for(const [name,start] of entries){
+      const lines=wrap(name,17,"normal",340);
+      if(y+lines.length*25>730)fresh();
+      ops.push({goto:start,box:[50,y-17,400,lines.length*25]});
+      lines.forEach((r,j)=>{
         text(r,50,y,17,"normal",b.ink);
-        if(j===rows.length-1){const n=String(starts[i]);set(17,"normal");text(n,450-width(n),y,17,"normal",b.ink)}
+        if(j===lines.length-1){const n=String(start);set(17,"normal");text(n,450-width(n),y,17,"normal",b.ink)}
         y+=25;
       });
       y+=9;
-    });
+    }
   }
-  body.forEach((p,i)=>{ops=p;text(String(i+1),250,768,13,"normal",b.ink,true)});
-  return [cover,...front,...body];
+  front.forEach(p=>p.forEach(o=>{if(o.goto)o.page=1+front.length+o.goto}));
+  body.forEach((p,i)=>{ops=p;text(String(i+1),250,768,13,"normal",b.ink,true);if(b.headers&&b.title)text(wrap(b.title,12,"italic",380)[0],250,40,12,"italic",b.ink,true)});
+  const back=[];
+  if(matterEnabled(b,"backcover")&&(b.backcover||"").trim()){
+    ops=[{rect:[0,0,500,800],fill:b.cover}];back.push(ops);y=220;
+    for(const para of b.backcover.split("\n"))for(const l of wrap(para,18,"normal",380)){if(y<700){text(l,250,y,18,"normal",on(b.cover),true);y+=28}}
+    if(b.author)text(plain(b.author),250,740,16,"bold",on(b.cover),true);
+  }
+  return [cover,...front,...body,...back];
 }
+const FRONT=[["foreword","Foreword"],["preface","Preface"],["acknowledgements","Acknowledgements"]];
+const BACK=[["epilogue","Epilogue"],["appendix","Appendix"],["glossary","Glossary"],["references","References"],["about","About the author"]];
+const matterEnabled=(b,key)=>!!(b.matter?b.matter[key]:((b[key]||"").trim()));
 const FACE={times:"'Times New Roman',Times,serif",helvetica:"Helvetica,Arial,sans-serif",courier:"'Courier New',Courier,monospace"};
 async function draw(canvas,ops,font){
   const images=await Promise.all(ops.map(o=>o.img?img(o.img):null));
   const g=canvas.getContext("2d");g.setTransform(2,0,0,2,0,0);
   ops.forEach((o,n)=>{
+    if(o.goto)return;
     if(o.rect){g.fillStyle=o.fill;g.fillRect(...o.rect)}
     else if(o.img)g.drawImage(images[n],...o.at);
     else{
@@ -737,11 +1021,13 @@ async function makePdf(b){
   all.forEach((ops,n)=>{
     if(n)doc.addPage([375,600]);
     for(const o of ops){
+      if(o.goto)continue;
       if(o.rect){doc.setFillColor(o.fill);doc.rect(...o.rect.map(v=>v*.75),"F")}
       else if(o.img)doc.addImage(o.img,"JPEG",...o.at.map(v=>v*.75));
       else{doc.setFont(b.font,o.style);doc.setFontSize(o.size*.75);doc.setTextColor(o.color);doc.text(o.text,o.x*.75,o.y*.75)}
     }
   });
+  all.forEach((ops,n)=>{for(const o of ops)if(o.goto){doc.setPage(n+1);doc.link(...o.box.map(v=>v*.75),{pageNumber:o.page})}});
   return doc.output("blob");
 }
 const esc=s=>s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -759,16 +1045,18 @@ async function makeEpub(b){
   z.file("OEBPS/cover.jpg",canvas.toDataURL("image/jpeg",.9).split(",")[1],{base64:true});files.push(["cover","cover.jpg","image/jpeg"]);
   const add=(id,title,body,toc)=>{z.file(`OEBPS/${id}.xhtml`,page(title,body));files.push([id,id+".xhtml","application/xhtml+xml"]);parts.push({id,title,toc})};
   add("front",b.title||"Cover",`<div class="c"><img src="cover.jpg" alt="${esc(b.title)}"/></div>`);
-  if(b.copyright.trim())add("copyright","Copyright",`<div class="c">${paras(b.copyright)}</div>`);
-  if(b.dedication.trim())add("dedication","Dedication",`<div class="c"><em>${paras(b.dedication)}</em></div>`);
+  if(matterEnabled(b,"copyright")&&b.copyright.trim())add("copyright","Copyright",`<div class="c">${paras(b.copyright)}</div>`);
+  if(matterEnabled(b,"dedication")&&b.dedication.trim())add("dedication","Dedication",`<div class="c"><em>${paras(b.dedication)}</em></div>`);
+  for(const [key,label] of FRONT)if(matterEnabled(b,key)&&(b[key]||"").trim())add(key,label,`<h2>${label}</h2>${paras(b[key])}`);
   chs.forEach((c,i)=>{
     let pic="";
     if(c.img){z.file(`OEBPS/p${i}.jpg`,c.img.split(",")[1],{base64:true});files.push(["p"+i,`p${i}.jpg`,"image/jpeg"]);pic=`<div class="c"><img src="p${i}.jpg" alt=""/></div>`}
     add("c"+i,c.title||b.title||"Story",(c.title?`<h2><span>${esc(c.title)}</span></h2>`:"")+(c.sub?`<h3><em>${esc(c.sub)}</em></h3>`:"")+pic+(c.sheets||[{lines:c.lines}]).filter(x=>x.lines.length).map((x,k)=>`<div${k?' style="page-break-before:always"':""}>${x.lines.map(l=>`<p>${esc(l)}</p>`).join("")}</div>`).join(""),true);
   });
-  if(b.about.trim())add("about","About the author",`<h2><span>About the author</span></h2>${paras(b.about)}`,true);
+  for(const [key,label] of BACK)if(matterEnabled(b,key)&&(b[key]||"").trim())add(key,label,`<h2><span>${label}</span></h2>${paras(b[key])}`,true);
+  if(matterEnabled(b,"backcover")&&(b.backcover||"").trim())add("backcover","Back cover",paras(b.backcover));
   z.file("OEBPS/nav.xhtml",page("Contents",`<nav epub:type="toc"><h2>Contents</h2><ol>${parts.filter(p=>p.toc).map(p=>`<li><a href="${p.id}.xhtml">${esc(p.title)}</a></li>`).join("")}</ol></nav>`));
-  z.file("OEBPS/book.opf",`<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">book-${b.id}</dc:identifier><dc:title>${esc(b.title||"Untitled")}</dc:title><dc:creator>${esc(b.author||"Unknown")}</dc:creator><dc:language>und</dc:language><meta property="dcterms:modified">${new Date().toISOString().slice(0,19)}Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>${files.map(([id,href,type])=>`<item id="${id}" href="${href}" media-type="${type}"${id==="cover"?' properties="cover-image"':""}/>`).join("")}</manifest><spine>${parts.map(p=>`<itemref idref="${p.id}"/>`).join("")}</spine></package>`);
+  z.file("OEBPS/book.opf",`<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">book-${b.id}</dc:identifier><dc:title>${esc(b.title||"Untitled")}</dc:title><dc:creator>${esc(b.author||"Unknown")}</dc:creator>${b.publisher?`<dc:publisher>${esc(b.publisher)}</dc:publisher>`:""}${b.description?`<dc:description>${esc(b.description)}</dc:description>`:""}<dc:language>und</dc:language><meta property="dcterms:modified">${new Date().toISOString().slice(0,19)}Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>${files.map(([id,href,type])=>`<item id="${id}" href="${href}" media-type="${type}"${id==="cover"?' properties="cover-image"':""}/>`).join("")}</manifest><spine>${parts.map(p=>`<itemref idref="${p.id}"/>`).join("")}</spine></package>`);
   return z.generateAsync({type:"blob",compression:"DEFLATE",mimeType:"application/epub+zip"});
 }
 async function give(blob,name){
@@ -791,19 +1079,30 @@ const fileName=ext=>(book.title.replace(/[^\p{L}\p{N} _-]/gu,"").trim().slice(0,
 /* screens */
 function el(tag,props,parent){const e=Object.assign(document.createElement(tag),props);parent?.appendChild(e);return e}
 async function shelf(){
-  await save();book=null;$("saved").textContent="";
+  await save();book=null;document.body.classList.remove("focus");$("templateShelf").classList.remove("active");$("saved").textContent="";
   $("shelf").hidden=false;$("editor").hidden=true;$("back").hidden=true;
-  const all=db?await req(store("readonly").getAll()):[];
+  const every=db?await req(store("readonly").getAll()):[];
+  const all=every.filter(b=>!b.deleted&&!b.archived);
+  shelfLists(every);checkUpdate();
   const box=$("books");box.textContent="";
   if(!all.length)el("p",{className:"muted",textContent:"No books yet. Tap New book to start."},box);
-  all.sort((a,b)=>b.updated-a.updated).forEach(b=>{
+  const totalWords=all.reduce((n,b)=>n+wc(allText(b)),0),totalChapters=all.reduce((n,b)=>n+chapters(b).length,0);
+  $("statBooks").textContent=all.length;$("statWords").textContent=totalWords.toLocaleString();$("readTime").textContent=Math.ceil(totalWords/200)+" min to read";$("statChapters").textContent=totalChapters;
+  const renderBooks=()=>{box.textContent="";let shown=[...all];const q=$("bookSearch").value.trim().toLowerCase();shown=shown.filter(b=>[b.title,b.subtitle,b.author,b.publisher,b.description].join(" ").toLowerCase().includes(q));const sort=$("bookSort").value;shown.sort(sort==="title"?(a,b)=>(a.title||"").localeCompare(b.title||""):sort==="words"?(a,b)=>wc(allText(b))-wc(allText(a)):(a,b)=>b.updated-a.updated);
+  if(!shown.length)el("p",{className:"muted",textContent:all.length?"No books match your search.":"No books yet. Tap New book to start."},box);
+  shown.forEach(b=>{
     const card=el("div",{className:"card"},box);
+    const cover=el("div",{className:"bookCoverTile",onclick:()=>open(b)},card);cover.style.background=b.coverPic?`linear-gradient(#0003,#0007),url("${b.coverPic}") center/cover`: `linear-gradient(145deg,${b.cover||"#38245f"},${b.accent||"#a56ee8"})`;
+    el("span",{textContent:(b.title||"Untitled book").slice(0,58)},cover);
     el("strong",{textContent:b.title||"Untitled"},card);
-    el("p",{className:"muted",textContent:`${wc(allText(b)).toLocaleString()} words, saved ${new Date(b.updated).toLocaleDateString()}`},card);
+    el("p",{className:"muted",textContent:`${wc(allText(b)).toLocaleString()} words · ${new Date(b.updated).toLocaleDateString()}`},card);
     const row=el("div",{className:"row"},card);
     el("button",{textContent:"Open",onclick:()=>open(b)},row);
-    el("button",{className:"alt",textContent:"Delete",onclick:async()=>{if(confirm(`Delete "${b.title||"Untitled"}"? This cannot be undone.`)){await req(store("readwrite").delete(b.id));shelf()}}},row);
-  });
+    el("button",{className:"alt",textContent:"Rename",onclick:async()=>{const name=prompt("Book title",b.title||"");if(name===null)return;b.title=name;await req(store("readwrite").put(b));shelf()}},row);
+    el("button",{className:"alt",textContent:"Duplicate",onclick:async()=>{const copy=structuredClone(b);copy.id=blank().id;copy.title=(b.title||"Untitled")+" (copy)";copy.updated=Date.now();await req(store("readwrite").put(copy));shelf()}},row);
+    el("button",{className:"alt",textContent:"Archive",onclick:async()=>{b.archived=true;await req(store("readwrite").put(b));shelf()}},row);
+    el("button",{className:"alt",textContent:"Delete",onclick:async()=>{if(confirm(`Move "${b.title||"Untitled"}" to Recently deleted?`)){b.deleted=Date.now();await req(store("readwrite").put(b));shelf()}}},row);
+  });};renderBooks();home(all);$("bookSearch").oninput=renderBooks;$("bookSort").onchange=renderBooks;
 }
 function count(){$("words").textContent=wc(allText(book)).toLocaleString()+" words"}
 function showPage(){
@@ -812,17 +1111,43 @@ function showPage(){
   $("pageNum").textContent=`Page ${at+1} of ${book.sheets.length}`;
   $("pageText").value=p.text;$("pageChapter").checked=!!p.chapter;$("pageTitle").value=p.t||"";$("pageTitle").hidden=!p.chapter;
   $("pgPrev").disabled=$("pgUp").disabled=at===0;$("pgNext").disabled=$("pgDown").disabled=at===book.sheets.length-1;
-  count();
+  count();renderNavigator();
 }
-function fill(){$$("[data-k]").forEach(e=>e.value=book[e.dataset.k]);toggles();showPage()}
+function renderNavigator(){
+  const box=$("navPages");if(!box||!book)return;box.textContent="";
+  const heading=el("p",{className:"muted",textContent:"PAGES"},box);heading.style.fontWeight="800";
+  book.sheets.forEach((p,i)=>{const b=el("button",{type:"button",className:"alt",textContent:`${p.chapter?"▰ ":"▱ "}Page ${i+1}${p.t?" · "+p.t:""}`,onclick:()=>{at=i;showPage()}},box);b.style.cssText="display:block;width:100%;margin:3px 0;text-align:left;font-size:12px;padding:8px";if(i===at){b.style.borderColor="var(--gold)";b.style.background="var(--soft)"}});
+  $("navBookTitle").textContent=book.title||"Untitled book";
+}
+function fill(){
+  $$('[data-k]').forEach(e=>{if(Object.prototype.hasOwnProperty.call(book,e.dataset.k))e.value=book[e.dataset.k]});
+  toggles();syncMatter();showPage();syncBookHeader();$("titlePage").checked=book.titlePage;$("headers").checked=book.headers;showVersions();
+}
+function syncBookHeader(){
+  $('editorBookName').textContent=book.title||'Untitled book';
+  $('coverMiniTitle').textContent=book.title||'Your book title';
+  $('coverMiniAuthor').textContent=book.author||'Author name';
+  $('coverMini').style.background=book.coverPic?`linear-gradient(#0003,#0007),url("${book.coverPic}") center/cover`:`linear-gradient(145deg,${book.cover||'#30244d'},${book.accent||'#8554a9'})`;
+  $('editorSaveState').textContent='Saved on this device';
+}
+function syncMatter(){
+  document.querySelectorAll('[data-matter]').forEach(ch=>{
+    const key=ch.dataset.matter;ch.checked=!!(book.matter?.[key]||(book[key]||'').trim());
+    const field=document.querySelector(`[data-matter-text="${key}"]`);if(field)field.hidden=!ch.checked;
+  });
+}
 function toggles(){
-  const pg=book.mode==="pages";
-  $("pageBox").hidden=$("pageHint").hidden=!pg;$("wholeBox").hidden=$("splitBox").hidden=pg;
-  $("countBox").hidden=pg||book.split!=="count";$("wordsBox").hidden=pg||book.split!=="words";
+  const pg=book.mode==="pages",whole=book.mode==="whole";
+  $("pageBox").hidden=$("pageHint").hidden=!pg;$("wholeBox").hidden=$("splitBox").hidden=!whole;$("arrange").hidden=!whole;
+  $("countBox").hidden=!whole||book.split!=="count";$("wordsBox").hidden=!whole||book.split!=="words";$("navPages").hidden=!pg;
 }
 function open(b){
-  book={...blank(),...b};cur=0;at=0;
-  $("shelf").hidden=true;$("editor").hidden=false;$("back").hidden=false;fill();tab("story");
+  undoStack=[];redoStack=[];
+  book={...blank(),...b};
+  if(!b.matter){book.matter={copyright:!!(b.copyright||'').trim(),dedication:!!(b.dedication||'').trim(),preface:!!(b.preface||'').trim(),acknowledgements:!!(b.acknowledgements||'').trim(),about:!!(b.about||'').trim(),references:!!(b.references||'').trim()};}
+  cur=0;at=0;
+  book.matter={...book.matter};addVersion("Opened");last=snap();
+  $("shelf").hidden=true;$("editor").hidden=false;$("back").hidden=false;$("templateShelf").classList.remove("active");fill();tab("story");
 }
 function chapterFields(){
   const box=$("chapters");box.textContent="";
@@ -838,6 +1163,7 @@ function chapterFields(){
       try{t().img=await readPic(e.target.files[0]);later();chapterFields()}catch{alert("That picture could not be opened.")}
     }},lab);
     if(c.img)el("button",{className:"alt",textContent:"Remove picture",onclick:()=>{t().img="";later();chapterFields()}},card);
+    if(book.mode==="chapters")chapterTools(card,i);
   });
 }
 function check(){
@@ -852,7 +1178,7 @@ function check(){
     if(!c.words)notes.push(`Chapter ${i+1} is empty.`);
     else if(chs.length>1&&(c.words<avg*.5||c.words>avg*1.5))notes.push(`Chapter ${i+1} is uneven: ${c.words} words (average ${Math.round(avg)}).`);
   });
-  if(book.split==="count"&&chs.length&&chs.length<+book.count)notes.push(`Only ${chs.length} chapters are possible, because chapters break between paragraphs.`);
+  if(book.mode==="whole"&&book.split==="count"&&chs.length&&chs.length<+book.count)notes.push(`Only ${chs.length} chapters are possible, because chapters break between paragraphs.`);
   if(Math.abs(lum(book.page)-lum(book.ink))<90)notes.push("Page colour and text colour are too similar to read well.");
   if(lost)notes.push("Some symbols (such as emoji) show as ? in the PDF. EPUB keeps them.");
   const box=$("check");box.textContent="";
@@ -861,11 +1187,14 @@ function check(){
 }
 async function show(){
   cur=Math.max(0,Math.min(cur,pages.length-1));
+  const two=$("spread").checked,next=two&&pages[cur+1];
   await draw($("view"),pages[cur],book.font);
-  $("num").textContent=`${cur+1} of ${pages.length}`;
-  $("prev").disabled=cur===0;$("next").disabled=cur===pages.length-1;
+  $("view2").hidden=!next;if(next)await draw($("view2"),next,book.font);
+  $("num").textContent=`${cur+1}${next?"–"+(cur+2):""} of ${pages.length}`;
+  $("prev").disabled=cur===0;$("next").disabled=cur>=pages.length-(two?2:1);
 }
 async function tab(name){
+  if(name!=="preview"){$("editorMode").setAttribute("aria-pressed","true");$("previewMode").setAttribute("aria-pressed","false")}
   $$("[data-tab]").forEach(e=>e.setAttribute("aria-selected",e.dataset.tab===name));
   $$("[data-panel]").forEach(e=>e.hidden=e.dataset.panel!==name);
   if(name==="chapters")chapterFields();
@@ -877,16 +1206,25 @@ async function tab(name){
 }
 
 $$("[data-tab]").forEach(e=>e.onclick=()=>tab(e.dataset.tab));
+$$("[data-jump]").forEach(e=>e.onclick=()=>tab(e.dataset.jump));
 $$("[data-k]").forEach(e=>e.addEventListener("input",()=>{
-  book[e.dataset.k]=e.value;toggles();later();
+  book[e.dataset.k]=e.value;toggles();later();if(["title","author"].includes(e.dataset.k))syncBookHeader();
+  if(e.dataset.k==="mode"){if(book.mode==="chapters"&&!book.blocks.length)buildBlocks();toggles();chapterFields()}
   if(["story","mode"].includes(e.dataset.k))count();
   if(["split","count","per"].includes(e.dataset.k))chapterFields();
 }));
 Object.keys(THEMES).forEach(n=>el("option",{textContent:n},$("theme")));
+document.querySelectorAll('[data-matter]').forEach(ch=>ch.addEventListener('change',()=>{const key=ch.dataset.matter;book.matter=book.matter||{};book.matter[key]=ch.checked;const field=document.querySelector(`[data-matter-text="${key}"]`);if(field)field.hidden=!ch.checked;if(ch.checked&&!book[key])book[key]="";later()}));
+document.querySelectorAll('[data-matter-text]').forEach(field=>field.addEventListener('input',()=>{book[field.dataset.k]=field.value;later()}));
+$('editorMode').onclick=()=>{tab('story');$('editorMode').setAttribute('aria-pressed','true');$('previewMode').setAttribute('aria-pressed','false')};
+$('previewMode').onclick=()=>{tab('preview');$('editorMode').setAttribute('aria-pressed','false');$('previewMode').setAttribute('aria-pressed','true')};
+$('previewFromLayout').onclick=()=>{$('previewMode').click()};
+
 $("theme").onchange=e=>{Object.assign(book,THEMES[e.target.value]);e.target.value="";fill();later()};
-$$("[data-pic]").forEach(e=>e.onchange=async()=>{try{book[e.dataset.pic]=await readPic(e.files[0]);later()}catch{alert("That picture could not be opened.")}});
-$$("[data-clear]").forEach(e=>e.onclick=()=>{book[e.dataset.clear]="";$$(`[data-pic="${e.dataset.clear}"]`)[0].value="";later()});
-$("prev").onclick=()=>{cur--;show()};$("next").onclick=()=>{cur++;show()};
+$$("[data-pic]").forEach(e=>e.onchange=async()=>{try{book[e.dataset.pic]=await readPic(e.files[0]);syncBookHeader();later()}catch{alert("That picture could not be opened.")}});
+$$("[data-clear]").forEach(e=>e.onclick=()=>{book[e.dataset.clear]="";$$(`[data-pic="${e.dataset.clear}"]`)[0].value="";syncBookHeader();later()});
+const step=()=>$("spread").checked?2:1;
+$("prev").onclick=()=>{cur-=step();show()};$("next").onclick=()=>{cur+=step();show()};
 for(const [id,make,ext] of [["pdf",makePdf,".pdf"],["epub",makeEpub,".epub"]])$(id).onclick=async()=>{
   $("status").textContent="Making your file...";
   try{await give(await make(book),fileName(ext));$("status").textContent=window.Capacitor?"Done.":"Done. Check your downloads."}
@@ -915,6 +1253,7 @@ $("restore").onchange=async e=>{
     const have=new Set(await req(store("readonly").getAllKeys()));
     for(const raw of data.books){
       const base=blank(),b={...base,...raw};
+      if(!raw.matter)b.matter={copyright:!!(b.copyright||'').trim(),dedication:!!(b.dedication||'').trim(),preface:!!(b.preface||'').trim(),acknowledgements:!!(b.acknowledgements||'').trim(),about:!!(b.about||'').trim(),references:!!(b.references||'').trim()};
       if(typeof b.story!=="string"||!Array.isArray(b.titles)||!Array.isArray(b.sheets))continue;
       if(have.has(b.id))b.id=base.id; // never overwrite a book already on this device
       await req(store("readwrite").put(b));
@@ -923,6 +1262,205 @@ $("restore").onchange=async e=>{
   }catch{$("saved").textContent="That is not a backup file from this app."}
   e.target.value="";
 };
+
+// Template-first creation and Canva-inspired home navigation.
+const templatePresets={
+ cover:{page:'#fffdf8',ink:'#211b25',accent:'#a56ee8',cover:'#38245f',font:'times',mark:'band'},
+ novel:{page:'#fbf7ed',ink:'#28221b',accent:'#c69a52',cover:'#263b35',font:'times',mark:'line'},
+ textbook:{page:'#ffffff',ink:'#17263b',accent:'#2877c7',cover:'#173f70',font:'helvetica',mark:'band'},
+ poetry:{page:'#fff8fb',ink:'#40283b',accent:'#d46c9d',cover:'#672c54',font:'times',mark:'line'},
+ children:{page:'#fffdf2',ink:'#26334b',accent:'#f2a53b',cover:'#ed7b48',font:'helvetica',mark:'band'},
+ business:{page:'#f8fbff',ink:'#202b3b',accent:'#3c83bd',cover:'#17324c',font:'helvetica',mark:'band'},
+ biography:{page:'#f7f2e9',ink:'#2c2924',accent:'#b18a57',cover:'#493b30',font:'times',mark:'line'},
+ magazine:{page:'#ffffff',ink:'#25233a',accent:'#9a58e8',cover:'#4c2a83',font:'helvetica',mark:'band'}
+};
+function createFromTemplate(kind){
+ const b=blank();Object.assign(b,templatePresets[kind]||templatePresets.novel);
+ b.title='';b.template=kind;b.mode='whole';open(b);tab(kind==='cover'?'design':'story');
+ later();
+}
+document.querySelectorAll('[data-template]').forEach(btn=>btn.addEventListener('click',()=>createFromTemplate(btn.dataset.template)));
+function homeView(view){
+ if(book)return;
+ if(view==='studio'){homeView('home');$('startChoices').hidden=false;return}
+ if(view==='more'){homeView('home');$('settings').hidden=false;$('settings').scrollIntoView({block:'start'});mark_('more');return}
+ $('shelf').hidden=view==='templates';$('templateShelf').classList.toggle('active',view==='templates');
+ $('shelf').classList.toggle('all',view==='designs');$('settings').hidden=true;$('startChoices').hidden=true;
+ mark_(view);window.scrollTo(0,0);
+}
+function mark_(view){document.querySelectorAll('[data-home-nav]').forEach(b=>b.classList.toggle('active',b.dataset.homeNav===view))}
+document.querySelectorAll('[data-home-nav]').forEach(b=>b.addEventListener('click',()=>homeView(b.dataset.homeNav)));
+$('seeTemplates').onclick=()=>homeView('templates');$('seeDesigns').onclick=()=>homeView('designs');$('closeTemplates').onclick=()=>homeView('home');
+
+/* personal home */
+async function home(all){
+  $("startChoices").hidden=true;
+  let n=0;
+  for(const raw of all){try{const b={...blank(),...raw};if(allText(b).trim())n+=(await layout(b)).length}catch{}}
+  $("statPages").textContent=n.toLocaleString();
+}
+function setPhoto(src){
+  $("heroPhoto").hidden=!src;if(src)$("heroPhoto").src=src;else $("heroPhoto").removeAttribute("src");
+  $("photoLabel").textContent=src?"Change photo":"Add my photo";$("removePhoto").hidden=!src;
+}
+try{setPhoto(localStorage.getItem("studio-photo"))}catch{setPhoto("")}
+$("heroInput").onchange=async e=>{
+  try{const src=await readPic(e.target.files[0]);setPhoto(src);localStorage.setItem("studio-photo",src)}
+  catch{alert("That photo could not be saved. Try a smaller one.")}
+  e.target.value="";
+};
+$("removePhoto").onclick=()=>{try{localStorage.removeItem("studio-photo")}catch{}setPhoto("")};
+const toggle=(btn,panel)=>$(btn).onclick=()=>{$(panel).hidden=!$(panel).hidden;$(btn).setAttribute("aria-expanded",!$(panel).hidden)};
+toggle("settingsBtn","settings");toggle("startBtn","startChoices");
+
+/* sections */
+function shelfLists(every){
+  for(const [id,list,label] of [["trash",every.filter(b=>b.deleted),"Restore"],["archive",every.filter(b=>b.archived&&!b.deleted),"Unarchive"]]){
+    const box=$(id);box.textContent="";
+    if(!list.length)el("p",{className:"muted",textContent:"Nothing here."},box);
+    list.forEach(b=>{
+      const row=el("div",{className:"row"},box);el("span",{textContent:b.title||"Untitled"},row);
+      el("button",{textContent:label,onclick:async()=>{if(id==="trash")b.deleted=0;else b.archived=false;await req(store("readwrite").put(b));shelf()}},row);
+      if(id==="trash")el("button",{className:"alt",textContent:"Delete forever",onclick:async()=>{if(confirm(`Delete "${b.title||"Untitled"}" forever?`)){await req(store("readwrite").delete(b.id));shelf()}}},row);
+    });
+  }
+  navigator.storage?.estimate?.().then(e=>$("storage").textContent=`Storage used: ${(e.usage/1048576).toFixed(1)} MB`);
+}
+
+/* undo, redo and versions: text and chapter structure */
+const KEYS=["title","subtitle","story","sheets","blocks","titles","mode","split","count","per"];
+const snap=()=>JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,book[k]])));
+let undoStack=[],redoStack=[],last="",undoTimer;
+function mark(){
+  clearTimeout(undoTimer);if(!book)return;
+  const now=snap();if(now===last)return;
+  undoStack.push(last);if(undoStack.length>40)undoStack.shift();redoStack=[];last=now;
+}
+const markLater=()=>{clearTimeout(undoTimer);undoTimer=setTimeout(mark,800)};
+function apply(state){Object.assign(book,JSON.parse(state));last=snap();fill();chapterFields();later()}
+$("undo").onclick=()=>{mark();if(undoStack.length){redoStack.push(last);apply(undoStack.pop())}};
+$("redo").onclick=()=>{if(redoStack.length){undoStack.push(last);apply(redoStack.pop())}};
+$("editor").addEventListener("input",e=>{if(!["find","repl"].includes(e.target.id))markLater()});
+// versions leave pictures out to save space; restoring keeps the current pictures
+const noImg=a=>(a||[]).map(x=>x&&{...x,img:""});
+function addVersion(label){
+  if(!allText(book).trim())return false;
+  const data=JSON.stringify({...JSON.parse(snap()),sheets:noImg(book.sheets),blocks:noImg(book.blocks),titles:noImg(book.titles)});
+  if(book.versions[0]?.data===data)return false;
+  book.versions=[{time:Date.now(),label,data},...book.versions].slice(0,10);later();return true;
+}
+function showVersions(){
+  const box=$("versions");box.textContent="";
+  if(!book.versions.length)el("p",{className:"muted",textContent:"No versions yet."},box);
+  book.versions.forEach(v=>{
+    const row=el("div",{className:"row"},box);
+    el("span",{className:"muted",textContent:`${new Date(v.time).toLocaleString()} · ${v.label}`},row);
+    el("button",{type:"button",className:"alt",textContent:"Restore",onclick:()=>{
+      mark();const old=JSON.parse(v.data);
+      for(const k of ["sheets","blocks","titles"])old[k]=old[k].map((x,i)=>x&&{...x,img:book[k]?.[i]?.img||""});
+      addVersion("Before restore");Object.assign(book,old);mark();fill();chapterFields();later();
+    }},row);
+  });
+}
+$("saveVersion").onclick=()=>{addVersion("Saved by me");showVersions()};
+
+/* chapter manager */
+function buildBlocks(){
+  book.blocks=chapters({...book,mode:"whole"}).map((c,i)=>({t:c.title==="Chapter "+(i+1)?"":c.title,s:c.sub,img:c.img,lines:[...c.lines]}));
+}
+function change(fn){mark();addVersion("Before chapter change");fn(book.blocks);mark();chapterFields();showVersions();count();later()}
+$("arrange").onclick=()=>{
+  if(!book.story.trim())return alert("Paste your story first.");
+  if(book.blocks.length&&!confirm("Arrange again from the original story? Your earlier arrangement is kept in Version history."))return;
+  mark();addVersion("Before arranging");buildBlocks();book.mode="chapters";mark();fill();chapterFields();later();
+};
+function chapterTools(card,i){
+  const c=book.blocks[i],button=(label,fn,off)=>el("button",{type:"button",className:"alt",textContent:label,disabled:off,onclick:fn},row);
+  const text=el("textarea",{value:c.lines.join("\n\n"),ariaLabel:`Text of chapter ${i+1}`},el("details",{innerHTML:"<summary>Edit chapter text</summary>"},card));
+  text.oninput=()=>{c.lines=text.value.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);count();later()};
+  const row=el("div",{className:"row"},card);
+  button("Move up",()=>change(a=>[a[i-1],a[i]]=[a[i],a[i-1]]),i===0);
+  button("Move down",()=>change(a=>[a[i+1],a[i]]=[a[i],a[i+1]]),i===book.blocks.length-1);
+  button("Merge with next",()=>change(a=>{a[i].lines.push(...a[i+1].lines);a.splice(i+1,1)}),i===book.blocks.length-1);
+  if(c.lines.length>1){
+    const sel=el("select",{ariaLabel:"Split chapter at paragraph"},card);
+    el("option",{value:"",textContent:"Split: start a new chapter at…"},sel);
+    c.lines.slice(1).forEach((l,k)=>el("option",{value:k+1,textContent:l.slice(0,50)},sel));
+    sel.onchange=()=>{const k=+sel.value;if(k)change(a=>a.splice(i+1,0,{t:"",s:"",img:"",lines:a[i].lines.splice(k)}))};
+  }
+}
+
+/* writing tools */
+$("pgCopy").onclick=()=>{mark();book.sheets.splice(at+1,0,{...book.sheets[at],chapter:false,t:"",img:""});at++;showPage();mark();later()};
+$("replaceAll").onclick=()=>{
+  const q=$("find").value,r=$("repl").value;if(!q)return;
+  mark();let n=0;const swap=t=>{const p=t.split(q);n+=p.length-1;return p.join(r)};
+  addVersion("Before replace");
+  if(book.mode==="pages")book.sheets.forEach(p=>p.text=swap(p.text));
+  else if(book.mode==="chapters")book.blocks.forEach(c=>c.lines=c.lines.map(swap));
+  else book.story=swap(book.story);
+  mark();fill();chapterFields();later();$("findInfo").textContent=`${n} replaced.`;
+};
+$("focusBtn").onclick=()=>{tab("story");const on=document.body.classList.toggle("focus");$("focusBtn").textContent=on?"Exit focus":"Focus"};
+for(const k of ["titlePage","headers"])$(k).onchange=e=>{book[k]=e.target.checked;later()};
+$("spread").onchange=()=>show();
+
+/* exports */
+const sections=b=>{
+  const out=[];
+  const add=(h,lines)=>out.push({h,lines});
+  const matter=([k,l])=>{if(matterEnabled(b,k)&&(b[k]||"").trim())add(l,rows(b[k]))};
+  [["copyright","Copyright"],["dedication","Dedication"],...FRONT].forEach(matter);
+  chapters(b).forEach(c=>add([c.title,c.sub].filter(Boolean).join(": "),c.lines));
+  BACK.forEach(matter);return out;
+};
+function makeTxt(b){
+  return new Blob([[b.title,b.subtitle,b.author].filter(Boolean).join("\n")+"\n\n"+sections(b).map(x=>(x.h?x.h+"\n\n":"")+x.lines.join("\n\n")).join("\n\n\n")],{type:"text/plain"});
+}
+function makeDocx(b){
+  const z=new JSZip(),ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const p=(t,style)=>`<w:p>${style?`<w:pPr><w:pStyle w:val="${style}"/></w:pPr>`:""}<w:r><w:t xml:space="preserve">${esc(t)}</w:t></w:r></w:p>`;
+  const style=(id,name,size)=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:pPr><w:spacing w:after="240"/></w:pPr><w:rPr><w:b/><w:sz w:val="${size}"/></w:rPr></w:style>`;
+  z.file("[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  z.file("_rels/.rels",'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file("word/_rels/document.xml.rels",'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file("word/styles.xml",`<?xml version="1.0" encoding="UTF-8"?><w:styles ${ns}><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>${style("Title","Title",48)}${style("Heading1","heading 1",32)}</w:styles>`);
+  z.file("word/document.xml",`<?xml version="1.0" encoding="UTF-8"?><w:document ${ns}><w:body>${p(b.title||"Untitled","Title")}${b.author?p(b.author):""}${sections(b).map(x=>(x.h?p(x.h,"Heading1"):"")+x.lines.map(l=>p(l)).join("")).join("")}<w:sectPr/></w:body></w:document>`);
+  return z.generateAsync({type:"blob",compression:"DEFLATE",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+async function makeCover(b){
+  const c=document.createElement("canvas");c.width=1000;c.height=1600;
+  await draw(c,(await layout(b))[0],b.font);
+  return new Promise(ok=>c.toBlob(ok,"image/png"));
+}
+for(const [id,make,ext] of [["docx",makeDocx,".docx"],["txt",makeTxt,".txt"],["coverPng",makeCover," cover.png"]])$(id).onclick=async()=>{
+  $("status").textContent="Making your file...";
+  try{await give(await make(book),fileName(ext));$("status").textContent="Done."}catch{$("status").textContent="Could not make the file. Try again."}
+};
+
+/* automatic updates */
+const VERSION=+document.querySelector('meta[name="app-version"]').content;
+async function checkUpdate(){
+  if(!location.protocol.startsWith("http")||!navigator.onLine)return;
+  try{
+    const html=await(await fetch("index.html",{cache:"no-store"})).text();
+    const v=+(html.match(/name="app-version" content="(\d+)"/)||[])[1];
+    if(!(v>VERSION))return;
+    if(book){$("editorSaveState").textContent="Update ready. It installs when you go back to My books.";return}
+    if(sessionStorage.getItem("updated-to")==v)return; // reload once per version
+    sessionStorage.setItem("updated-to",v);await save();location.reload();
+  }catch{}
+}
+addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
+addEventListener("online",checkUpdate);
+
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>$(b.dataset.go).click());
+$("upload").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const text=await f.text();if(!text.trim())return alert("That file is empty.");
+  open({...blank(),title:f.name.replace(/\.txt$/i,""),story:text});save();
+};
+
 openDb().then(shelf).catch(()=>{$("saved").textContent="This browser blocks saving. Open the app in Chrome or Safari, outside private mode."});
 if(!(window.Capacitor&&location.hostname==="localhost")&&"serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
 </script>
