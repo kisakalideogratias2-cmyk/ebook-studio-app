@@ -1689,7 +1689,7 @@ if(!(window.Capacitor&&location.hostname==="localhost")&&"serviceWorker" in navi
 #readBtn{width:100%;margin:8px 0}
 #reader{position:fixed;inset:0;z-index:9999;background:#1d1a24;display:flex;flex-direction:column;align-items:center;color:#fff;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #reader[hidden]{display:none}
-#reader .bar{flex-wrap:wrap;display:flex;gap:8px;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;padding:8px 12px}
+#reader .bar{min-width:0;overflow:hidden;flex-wrap:wrap;display:flex;gap:8px;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;padding:8px 12px}
 #reader select,#reader button{width:auto;margin:0;padding:8px 12px;border-radius:10px;border:0;background:#322d3d;color:#fff;font:inherit}
 #readStage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none}
 #readCanvas{box-shadow:0 10px 40px #000a}
@@ -1708,7 +1708,7 @@ let cache=[],i=0,W=1000,H=1600,turn=null,drag=null,busy=false;
 try{sel.value=localStorage.getItem("turnStyle")||"flat"}catch{}
 sel.onchange=()=>{try{localStorage.setItem("turnStyle",sel.value)}catch{}};
 const page=n=>cache[n]||(cache[n]=getPage(n));
-function fit(){const k=Math.min((stage.clientWidth-16)/W,(stage.clientHeight-16)/H);cv.style.width=W*k+"px";cv.style.height=H*k+"px"}
+function fit(){const vv=window.visualViewport;if(vv){box.style.right="auto";box.style.width=vv.width+"px"}const k=Math.min((stage.clientWidth-16)/W,(stage.clientHeight-16)/H);cv.style.width=W*k+"px";cv.style.height=H*k+"px"}
 function shade(x0,x1,a,b){const s=g.createLinearGradient(x0,0,x1,0);s.addColorStop(0,a);s.addColorStop(1,b);return s}
 /* flat: the sheet swings round the spine, drawn in strips for perspective */
 function flat(top,under,t){
@@ -1793,10 +1793,12 @@ addEventListener("keydown",e=>{if(box.hidden)return;if(e.key==="Escape")close();
 const load=k=>{try{return+localStorage.getItem(key()+k)||0}catch{return 0}},save=(k,v)=>{try{localStorage.setItem(key()+k,v)}catch{}};
 let quiet=false,ac;
 let reading=false,auto=false,token=0;
-const hush=()=>{if(textOf&&window.speechSynthesis){reading=auto=false;token++;speechSynthesis.cancel();$("readSay").textContent="Read aloud"}};
+const native=()=>window.Capacitor?.Plugins?.TextToSpeech;
+const silence=()=>{if(native())native().stop().catch(()=>{});else window.speechSynthesis?.cancel()};
+const hush=()=>{if(textOf){const was=reading;reading=auto=false;token++;if(was)silence();$("readSay").textContent="Read aloud"}};
 function say(){
   const mine=++token,tag=lang(),base=tag.slice(0,2);
-  const voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(base));
+  const voices=(window.speechSynthesis?.getVoices()||[]).filter(v=>v.lang.toLowerCase().startsWith(base));
   const voice=voices.find(v=>v.localService)||voices[0];
   const parts=textOf(i).match(/[^.!?]{1,200}([.!?]+|\s|$)/g)||[];
   const next=k=>{
@@ -1804,6 +1806,10 @@ function say(){
     if(k>=parts.length){
       if(i>=total()-1||busy||drag)return hush();
       auto=true;key(1);return;
+    }
+    if(native()){
+      native().speak({text:parts[k],lang:tag,rate:+$("readRate").value}).then(()=>next(k+1),e=>{if(mine===token){hush();alert("Could not read aloud: "+(e.message||e))}});
+      return;
     }
     const u=new SpeechSynthesisUtterance(parts[k]);
     u.lang=voice?voice.lang:tag;if(voice)u.voice=voice;u.rate=+$("readRate").value;
@@ -1821,16 +1827,17 @@ function rustle(){
 $("readSound").onclick=()=>{quiet=!quiet;$("readSound").textContent=quiet?"Sound off":"Sound on"};
 $("readMark").onclick=()=>{save("mark",i+1);$("readMark").textContent="Saved page "+(i+1)};
 $("readGo").onclick=async()=>{const m=load("mark");if(m&&!busy){hush();i=Math.min(m,total())-1;await rest()}};
-if(!textOf||!window.speechSynthesis)$("readSay").hidden=true;
+if(!textOf)$("readSay").hidden=true;
 $("readSay").onclick=()=>{
   if(reading)return hush();
-  reading=true;$("readSay").textContent="Stop reading";speechSynthesis.cancel();say();
+  if(!native()&&!window.speechSynthesis)return alert("This version of the app cannot speak yet. It needs the text-to-speech plugin.");
+  reading=true;$("readSay").textContent="Stop reading";silence();say();
 };
 return start;
 }
 (()=>{
 const render=async n=>{const c=document.createElement("canvas");await draw(c,pages[n],book.font);return c};
-const start=flipReader(()=>pages.length,render,()=>"book:"+book.id,n=>pages[n].filter(o=>o.text).map(o=>o.text).join(" "),()=>book.lang==="sw"?"sw-TZ":"en-US");
+const start=flipReader(()=>pages.length,render,()=>"book:"+book.id,n=>pages[n].filter(o=>o.text).map(o=>o.text).join(" "),()=>book.lang==="sw"?"sw-KE":"en-US");
 const read=document.createElement("button");read.type="button";read.id="readBtn";read.textContent="Read like a book";read.onclick=start;$("spreadBox").before(read);
 const exp=document.createElement("button");exp.type="button";exp.className="alt";exp.textContent="Export flip book";$("epub").after(exp);
 exp.onclick=async()=>{
