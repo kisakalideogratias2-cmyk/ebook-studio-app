@@ -1698,7 +1698,7 @@ if(!(window.Capacitor&&location.hostname==="localhost")&&"serviceWorker" in navi
   <div class="bar"><button type="button" id="readClose">Close</button>
     <select id="readStyle" aria-label="Page turn style"><option value="flat">Turn from spine</option><option value="curl">Corner curl</option></select>
     <span id="readNum"></span></div>
-  <div class="bar"><button type="button" id="readMark">Bookmark</button><button type="button" id="readGo">Go to bookmark</button><button type="button" id="readSound">Sound on</button><button type="button" id="readSay">Read aloud</button></div>
+  <div class="bar"><button type="button" id="readMark">Bookmark</button><button type="button" id="readGo">Go to bookmark</button><button type="button" id="readSound">Sound on</button><button type="button" id="readSay">Read aloud</button><select id="readRate" aria-label="Reading speed"><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.25">Fast</option></select></div>
   <div id="readStage"><canvas id="readCanvas"></canvas></div>
 </div>
 <script>
@@ -1761,11 +1761,11 @@ async function begin(dir,y){
 }
 function finish(done){
   if(!turn){busy=false;return}
-  busy=true;hush();if(done)rustle();const from=turn.t,to=(turn.dir>0)===done?1:0,start=performance.now();
+  busy=true;if(!auto)hush();if(done)rustle();const from=turn.t,to=(turn.dir>0)===done?1:0,start=performance.now();
   const ms=matchMedia("(prefers-reduced-motion: reduce)").matches?1:550*Math.max(.3,Math.abs(to-from));
   const step=now=>{
     const k=Math.min(1,Math.max(0,(now-start)/ms));turn.t=from+(to-from)*(1-Math.pow(1-k,3));paint();
-    if(k<1)requestAnimationFrame(step);else{if(done)i+=turn.dir;rest().then(()=>busy=false)}
+    if(k<1)requestAnimationFrame(step);else{if(done)i+=turn.dir;rest().then(()=>{busy=false;if(auto){auto=false;say()}})}
   };
   requestAnimationFrame(step);
 }
@@ -1792,7 +1792,26 @@ addEventListener("resize",()=>{if(!box.hidden)fit()});
 addEventListener("keydown",e=>{if(box.hidden)return;if(e.key==="Escape")close();if(e.key==="ArrowRight")key(1);if(e.key==="ArrowLeft")key(-1)});
 const load=k=>{try{return+localStorage.getItem(key()+k)||0}catch{return 0}},save=(k,v)=>{try{localStorage.setItem(key()+k,v)}catch{}};
 let quiet=false,ac;
-const hush=()=>{if(textOf&&window.speechSynthesis){speechSynthesis.cancel();$("readSay").textContent="Read aloud"}};
+let reading=false,auto=false,token=0;
+const hush=()=>{if(textOf&&window.speechSynthesis){reading=auto=false;token++;speechSynthesis.cancel();$("readSay").textContent="Read aloud"}};
+function say(){
+  const mine=++token,tag=lang(),base=tag.slice(0,2);
+  const voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(base));
+  const voice=voices.find(v=>v.localService)||voices[0];
+  const parts=textOf(i).match(/[^.!?]{1,200}([.!?]+|\s|$)/g)||[];
+  const next=k=>{
+    if(!reading||mine!==token)return;
+    if(k>=parts.length){
+      if(i>=total()-1||busy||drag)return hush();
+      auto=true;key(1);return;
+    }
+    const u=new SpeechSynthesisUtterance(parts[k]);
+    u.lang=voice?voice.lang:tag;if(voice)u.voice=voice;u.rate=+$("readRate").value;
+    u.onend=()=>next(k+1);u.onerror=()=>{if(mine===token)hush()};
+    speechSynthesis.speak(u);
+  };
+  next(0);
+}
 function rustle(){
   if(quiet)return;
   try{ac=ac||new AudioContext();const n=ac.sampleRate*.25,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
@@ -1804,9 +1823,8 @@ $("readMark").onclick=()=>{save("mark",i+1);$("readMark").textContent="Saved pag
 $("readGo").onclick=async()=>{const m=load("mark");if(m&&!busy){hush();i=Math.min(m,total())-1;await rest()}};
 if(!textOf||!window.speechSynthesis)$("readSay").hidden=true;
 $("readSay").onclick=()=>{
-  if(speechSynthesis.speaking)return hush();
-  const u=new SpeechSynthesisUtterance(textOf(i));u.lang=lang();u.onend=()=>$("readSay").textContent="Read aloud";
-  $("readSay").textContent="Stop reading";speechSynthesis.speak(u);
+  if(reading)return hush();
+  reading=true;$("readSay").textContent="Stop reading";speechSynthesis.cancel();say();
 };
 return start;
 }
@@ -1821,7 +1839,7 @@ exp.onclick=async()=>{
   try{
     const shots=[];
     for(let n=0;n<pages.length;n++){exp.textContent=`Preparing ${n+1} of ${pages.length}`;shots.push((await render(n)).toDataURL("image/jpeg",.85))}
-    const ui=$("reader").cloneNode(true);ui.hidden=false;ui.querySelector("#readSay").hidden=true;ui.querySelector("#readClose").style.visibility="hidden";ui.querySelector("#readNum").textContent="";
+    const ui=$("reader").cloneNode(true);ui.hidden=false;ui.querySelector("#readSay").hidden=true;ui.querySelector("#readRate").hidden=true;ui.querySelector("#readClose").style.visibility="hidden";ui.querySelector("#readNum").textContent="";
     const css=$("readerCss").textContent+"body{margin:0;font:16px system-ui,sans-serif;background:#1d1a24}";
     const load=`n=>new Promise(ok=>{const m=new Image;m.onload=()=>{const c=document.createElement("canvas");c.width=m.width;c.height=m.height;c.getContext("2d").drawImage(m,0,0);ok(c)};m.src=SHOTS[n]})`;
     const end="<\/script>";
